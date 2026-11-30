@@ -5,7 +5,8 @@ Last updated: 30 November 2026. Version 0.1.0, alpha. Repository: github.com/tdr
 ## Works
 
 * Fifteen tools, live mode and snapshot mode, nineteen governance rules.
-* 71 tests pass without network. Lint and strict type checks are clean.
+* 96 tests pass without network, property tests included. Lint, format and strict type checks are clean.
+* CI on three systems, CodeQL, fuzzing, OpenSSF Scorecard, Dependabot and a signed release workflow.
 
 ## Verified
 
@@ -24,7 +25,7 @@ Last updated: 30 November 2026. Version 0.1.0, alpha. Repository: github.com/tdr
 1. Run the live test above and fix what it surfaces.
 2. Several environments in one server, with discovery of the default environment.
 3. Sharing per agent from `principalobjectaccess`.
-4. Banner, demo recording and PyPI release, as for the Tableau server.
+4. PyPI release. Decide the package name first: a name starting with `microsoft` may be refused there.
 5. Usage and cost from the Power Platform and Agent 365 APIs, where the licence allows.
 6. Foundry agents through the Foundry Agent Service API.
 

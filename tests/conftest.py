@@ -10,7 +10,11 @@ import pytest
 
 from microsoft_copilot_studio_metadata_mcp import server
 
-A1, A2, A3 = "00000000-0000-0000-0000-0000000000a1", "00000000-0000-0000-0000-0000000000a2", "00000000-0000-0000-0000-0000000000a3"
+A1, A2, A3 = (
+    "00000000-0000-0000-0000-0000000000a1",
+    "00000000-0000-0000-0000-0000000000a2",
+    "00000000-0000-0000-0000-0000000000a3",
+)
 FLOW = "00000000-0000-0000-0000-00000000f100"
 CONN = "00000000-0000-0000-0000-00000000c100"
 GONE_FLOW = "00000000-0000-0000-0000-00000000f999"
@@ -56,7 +60,9 @@ beginDialog:
           id: b1
           dialog: contoso_helpdesk.topic.Escalate
 """
-TOPIC_SYSTEM = "kind: AdaptiveDialog\nbeginDialog:\n  kind: OnError\n  id: main\n  actions:\n    - kind: SendActivity\n      id: s\n"
+TOPIC_SYSTEM = (
+    "kind: AdaptiveDialog\nbeginDialog:\n  kind: OnError\n  id: main\n  actions:\n    - kind: SendActivity\n      id: s\n"
+)
 ACTION_MAKER = """kind: TaskDialog
 modelDisplayName: Send mail
 modelDescription: Sends an email to the customer
@@ -84,31 +90,59 @@ action:
     kind: ModelContextProtocolMetadata
     operationId: InvokeMCP
 """
-GPT = "kind: GptComponentMetadata\ndisplayName: Helpdesk\ninstructions: " + "Answer helpdesk questions from the policy library and always cite the policy. " * 2 + \
-      "\ngptCapabilities:\n  webBrowsing: true\nconversationStarters:\n  - title: Reset\n    text: How do I reset my password?\n"
+GPT = (
+    "kind: GptComponentMetadata\ndisplayName: Helpdesk\ninstructions: "
+    + "Answer helpdesk questions from the policy library and always cite the policy. " * 2
+    + "\ngptCapabilities:\n  webBrowsing: true\nconversationStarters:\n  - title: Reset\n    text: How do I reset my password?\n"
+)
 KNOWLEDGE = "kind: KnowledgeSourceConfiguration\nsource:\n  kind: SharePointSearchSource\n  site: https://contoso.sharepoint.com/sites/policies\n"
 UNKNOWN = "kind: FutureThingNobodyKnows\nsomething: 1\n"
 
 
 def bot(i: str, name: str, schema: str, **kw: Any) -> dict[str, Any]:
     row = {
-        "botid": i, "name": name, "schemaname": schema, "authenticationmode": 2, "authenticationtrigger": 1,
-        "accesscontrolpolicy": 1, "publishedon": "2026-03-01T10:00:00Z", "createdon": "2026-01-01T10:00:00Z",
-        "modifiedon": "2026-03-01T09:00:00Z", "language": 1033, "template": "default-2.1.0", "statecode": 0,
-        "statuscode": 1, "ismanaged": False, "_ownerid_value": "00000000-0000-0000-0000-0000000000u1",
+        "botid": i,
+        "name": name,
+        "schemaname": schema,
+        "authenticationmode": 2,
+        "authenticationtrigger": 1,
+        "accesscontrolpolicy": 1,
+        "publishedon": "2026-03-01T10:00:00Z",
+        "createdon": "2026-01-01T10:00:00Z",
+        "modifiedon": "2026-03-01T09:00:00Z",
+        "language": 1033,
+        "template": "default-2.1.0",
+        "statecode": 0,
+        "statuscode": 1,
+        "ismanaged": False,
+        "_ownerid_value": "00000000-0000-0000-0000-0000000000u1",
         "_ownerid_value_label": "Ada Maker",
-        "configuration": json.dumps({"$kind": "BotConfiguration", "aISettings": {"useModelKnowledge": True, "contentModeration": "High"},
-                                     "settings": {"GenerativeActionsEnabled": True}}),
-        "applicationmanifestinformation": json.dumps({"teams": {"version": "1.0"}}), "synchronizationstatus": "",
+        "configuration": json.dumps(
+            {
+                "$kind": "BotConfiguration",
+                "aISettings": {"useModelKnowledge": True, "contentModeration": "High"},
+                "settings": {"GenerativeActionsEnabled": True},
+            }
+        ),
+        "applicationmanifestinformation": json.dumps({"teams": {"version": "1.0"}}),
+        "synchronizationstatus": "",
     }
     row.update(kw)
     return row
 
 
 def comp(i: int, bot_id: str, schema: str, name: str, ctype: int, data: str | None, **kw: Any) -> dict[str, Any]:
-    row = {"botcomponentid": f"00000000-0000-0000-0000-{i:012d}", "name": name, "schemaname": schema, "componenttype": ctype,
-           "data": data, "description": None, "createdon": "2026-01-01T10:00:00Z", "modifiedon": "2026-02-01T10:00:00Z",
-           "_parentbotid_value": bot_id}
+    row = {
+        "botcomponentid": f"00000000-0000-0000-0000-{i:012d}",
+        "name": name,
+        "schemaname": schema,
+        "componenttype": ctype,
+        "data": data,
+        "description": None,
+        "createdon": "2026-01-01T10:00:00Z",
+        "modifiedon": "2026-02-01T10:00:00Z",
+        "_parentbotid_value": bot_id,
+    }
     row.update(kw)
     return row
 
@@ -116,8 +150,16 @@ def comp(i: int, bot_id: str, schema: str, name: str, ctype: int, data: str | No
 def build() -> dict[str, Any]:
     bots = [
         bot(A1, "Helpdesk", "contoso_helpdesk"),
-        bot(A2, "Agent 3", "contoso_agent3", authenticationmode=1, accesscontrolpolicy=0, publishedon=None,
-            _ownerid_value_label="Bo Builder", configuration=json.dumps({"aISettings": {"contentModeration": "Low"}})),
+        bot(
+            A2,
+            "Agent 3",
+            "contoso_agent3",
+            authenticationmode=1,
+            accesscontrolpolicy=0,
+            publishedon=None,
+            _ownerid_value_label="Bo Builder",
+            configuration=json.dumps({"aISettings": {"contentModeration": "Low"}}),
+        ),
         bot(A3, "Helpdesk copy", "contoso_helpdeskcopy", modifiedon="2025-01-01T09:00:00Z", publishedon="2025-01-02T09:00:00Z"),
     ]
     comps = [
@@ -135,19 +177,36 @@ def build() -> dict[str, Any]:
         comp(12, A3, "contoso_helpdeskcopy.gpt.default", "Helpdesk", 15, GPT, modifiedon="2025-01-01T09:00:00Z"),
         comp(13, A3, "contoso_helpdeskcopy.topic.Greeting", "Greeting", 9, TOPIC_GREETING, modifiedon="2025-01-01T09:00:00Z"),
         comp(15, None, "legacy.variable", "Classic variable", 2, None),
-        comp(14, A3, "contoso_helpdeskcopy.topic.Broken", "Broken", 9, "kind: AdaptiveDialog\n  bad: [unclosed", modifiedon="2025-01-01T09:00:00Z"),
+        comp(
+            14,
+            A3,
+            "contoso_helpdeskcopy.topic.Broken",
+            "Broken",
+            9,
+            "kind: AdaptiveDialog\n  bad: [unclosed",
+            modifiedon="2025-01-01T09:00:00Z",
+        ),
     ]
     return {
-        "exportedAt": "2026-06-01T00:00:00Z", "instance": "https://contoso.crm4.dynamics.com",
+        "exportedAt": "2026-06-01T00:00:00Z",
+        "instance": "https://contoso.crm4.dynamics.com",
         "tables": {
-            "bot": bots, "botcomponent": comps,
-            "botcomponent_workflow": [{"botcomponentid": comps[1]["botcomponentid"], "workflowid": FLOW},
-                                      {"botcomponentid": comps[1]["botcomponentid"], "workflowid": FLOW},  # duplicate
-                                      {"botcomponentid": comps[3]["botcomponentid"], "workflowid": GONE_FLOW}],
+            "bot": bots,
+            "botcomponent": comps,
+            "botcomponent_workflow": [
+                {"botcomponentid": comps[1]["botcomponentid"], "workflowid": FLOW},
+                {"botcomponentid": comps[1]["botcomponentid"], "workflowid": FLOW},  # duplicate
+                {"botcomponentid": comps[3]["botcomponentid"], "workflowid": GONE_FLOW},
+            ],
             "botcomponent_connectionreference": [{"botcomponentid": comps[3]["botcomponentid"], "connectionreferenceid": CONN}],
             "workflow": [{"workflowid": FLOW, "name": "Look up order", "category": 5}],
-            "connectionreference": [{"connectionreferenceid": CONN, "connectionreferencedisplayname": "Office 365 Outlook",
-                                     "connectorid": "/providers/Microsoft.PowerApps/apis/shared_office365"}],
+            "connectionreference": [
+                {
+                    "connectionreferenceid": CONN,
+                    "connectionreferencedisplayname": "Office 365 Outlook",
+                    "connectorid": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                }
+            ],
             "conversationtranscript": [{"conversationtranscriptid": "t1", "content": "secret"}],
         },
     }

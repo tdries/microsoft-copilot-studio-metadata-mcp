@@ -24,8 +24,21 @@ def test_live_environment() -> None:
     print(f"\n{info['agents']} agents, {info['components']} components, warnings: {info['warnings']}")
     report = json.loads(server.verify_model())
     assert "error" not in report, report
-    print(json.dumps({k: report[k] for k in ("matches_model", "tables_missing_here", "tables_here_unknown_to_model",
-                                             "yaml_kinds_not_decoded", "unreadable")}, indent=2))
+    print(
+        json.dumps(
+            {
+                k: report[k]
+                for k in (
+                    "matches_model",
+                    "tables_missing_here",
+                    "tables_here_unknown_to_model",
+                    "yaml_kinds_not_decoded",
+                    "unreadable",
+                )
+            },
+            indent=2,
+        )
+    )
     rows = json.loads(server.query(table="bot", select="name,publishedon", top=5))
     assert "error" not in rows, rows
     if info["agents"]:

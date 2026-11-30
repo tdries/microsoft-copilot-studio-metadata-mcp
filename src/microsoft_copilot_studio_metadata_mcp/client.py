@@ -45,8 +45,15 @@ class Source(Protocol):
     mode: str
 
     def describe(self) -> dict[str, Any]: ...
-    def fetch(self, table: str, *, select: list[str] | None = None, filter: str | None = None,
-              orderby: str | None = None, top: int | None = None) -> list[Row]: ...
+    def fetch(
+        self,
+        table: str,
+        *,
+        select: list[str] | None = None,
+        filter: str | None = None,
+        orderby: str | None = None,
+        top: int | None = None,
+    ) -> list[Row]: ...
     def fetch_links(self, table: str) -> list[Row]: ...
     def tables(self) -> dict[str, dict[str, Any]]: ...
     def columns(self, table: str) -> list[dict[str, Any]]: ...
@@ -79,8 +86,11 @@ class TokenProvider:
         if self._token and time.time() < self._expires - 120:
             return self._token
         if self.s.auth == "token":
-            raise SourceError("DATAVERSE_ACCESS_TOKEN is missing or expired.", status=401,
-                              hint="Supply a fresh token, or switch DATAVERSE_AUTH to azcli or client_secret.")
+            raise SourceError(
+                "DATAVERSE_ACCESS_TOKEN is missing or expired.",
+                status=401,
+                hint="Supply a fresh token, or switch DATAVERSE_AUTH to azcli or client_secret.",
+            )
         if self.s.auth == "client_secret":
             self._token, self._expires = self._client_secret()
         else:
@@ -98,32 +108,49 @@ class TokenProvider:
         try:
             done = subprocess.run(cmd, capture_output=True, text=True, timeout=60, check=False)  # noqa: S603
         except FileNotFoundError as exc:
-            raise SourceError("The Azure CLI ('az') is not installed.", hint=(
-                "Install it and run 'az login', or set DATAVERSE_AUTH=client_secret with AZURE_TENANT_ID, "
-                "AZURE_CLIENT_ID and AZURE_CLIENT_SECRET.")) from exc
+            raise SourceError(
+                "The Azure CLI ('az') is not installed.",
+                hint=(
+                    "Install it and run 'az login', or set DATAVERSE_AUTH=client_secret with AZURE_TENANT_ID, "
+                    "AZURE_CLIENT_ID and AZURE_CLIENT_SECRET."
+                ),
+            ) from exc
         except subprocess.TimeoutExpired as exc:
             raise SourceError("The Azure CLI did not answer within 60 seconds.", hint="Run 'az login' in a terminal.") from exc
         if done.returncode != 0:
-            raise SourceError("The Azure CLI could not get a token for this environment.", status=401,
-                              hint="Run 'az login' (add --tenant <id> for a guest tenant) and try again.")
+            raise SourceError(
+                "The Azure CLI could not get a token for this environment.",
+                status=401,
+                hint="Run 'az login' (add --tenant <id> for a guest tenant) and try again.",
+            )
         data = json.loads(done.stdout)
         return str(data["accessToken"]), float(data.get("expires_on") or time.time() + 3000)
 
     def _client_secret(self) -> tuple[str, float]:
         tenant = urllib.parse.quote(self.s.tenant_id or "", safe="")
-        body = urllib.parse.urlencode({
-            "grant_type": "client_credentials", "client_id": self.s.client_id or "",
-            "client_secret": self.s.client_secret or "", "scope": f"{self.s.url}/.default",
-        }).encode()
+        body = urllib.parse.urlencode(
+            {
+                "grant_type": "client_credentials",
+                "client_id": self.s.client_id or "",
+                "client_secret": self.s.client_secret or "",
+                "scope": f"{self.s.url}/.default",
+            }
+        ).encode()
         req = urllib.request.Request(  # noqa: S310 - fixed https host
-            f"https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token", data=body, method="POST")
+            f"https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token", data=body, method="POST"
+        )
         try:
             with urllib.request.urlopen(req, timeout=self.s.timeout) as resp:  # noqa: S310
                 data = json.loads(resp.read(1_000_000))
         except urllib.error.HTTPError as exc:
-            raise SourceError("Entra ID refused the client credentials.", status=exc.code, hint=(
-                "Check AZURE_TENANT_ID, AZURE_CLIENT_ID and AZURE_CLIENT_SECRET, and that the app is added "
-                "to the environment as an application user with a read role.")) from exc
+            raise SourceError(
+                "Entra ID refused the client credentials.",
+                status=exc.code,
+                hint=(
+                    "Check AZURE_TENANT_ID, AZURE_CLIENT_ID and AZURE_CLIENT_SECRET, and that the app is added "
+                    "to the environment as an application user with a read role."
+                ),
+            ) from exc
         except urllib.error.URLError as exc:
             raise SourceError(f"Cannot reach Entra ID: {exc.reason}") from exc
         return str(data["access_token"]), time.time() + float(data.get("expires_in", 3000))
@@ -135,8 +162,7 @@ class TokenProvider:
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     """A redirect would carry the bearer token to another host, so none is followed."""
 
-    def redirect_request(self, req: urllib.request.Request, fp: Any, code: int, msg: str,
-                         headers: Any, newurl: str) -> None:
+    def redirect_request(self, req: urllib.request.Request, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> None:
         return None
 
 
@@ -157,11 +183,17 @@ class DataverseSource:
     def _get(self, url: str, *, retry: bool = True) -> Any:
         if not url.startswith(self.base):
             raise SourceError("Refusing to follow a link outside this environment.")
-        req = urllib.request.Request(url, method="GET", headers={  # noqa: S310 - base is validated https
-            "Authorization": "Bearer " + self.tokens.token(), "Accept": "application/json",
-            "OData-MaxVersion": "4.0", "OData-Version": "4.0",
-            "Prefer": f'odata.include-annotations="OData.Community.Display.V1.FormattedValue",odata.maxpagesize={_PAGE_SIZE}',
-        })
+        req = urllib.request.Request(
+            url,
+            method="GET",
+            headers={  # noqa: S310 - base is validated https
+                "Authorization": "Bearer " + self.tokens.token(),
+                "Accept": "application/json",
+                "OData-MaxVersion": "4.0",
+                "OData-Version": "4.0",
+                "Prefer": f'odata.include-annotations="OData.Community.Display.V1.FormattedValue",odata.maxpagesize={_PAGE_SIZE}',
+            },
+        )
         log.debug("GET %s", url.split("?", 1)[0])
         try:
             with _OPENER.open(req, timeout=self.s.timeout) as resp:
@@ -179,15 +211,15 @@ class DataverseSource:
             hints = {
                 401: "The token was rejected. Sign in again (az login) or check the app registration.",
                 403: "Your security role cannot read this table. A maker sees own agents only; transcripts "
-                     "and content packs usually need an admin or a dedicated read role.",
+                "and content packs usually need an admin or a dedicated read role.",
                 404: "This table or column does not exist in this environment. Run verify_model.",
                 400: "Dataverse rejected the query. Check column names with describe_table.",
             }
-            raise SourceError(f"Dataverse answered {exc.code}. {detail}".strip(), status=exc.code,
-                              hint=hints.get(exc.code, "")) from exc
+            raise SourceError(
+                f"Dataverse answered {exc.code}. {detail}".strip(), status=exc.code, hint=hints.get(exc.code, "")
+            ) from exc
         except urllib.error.URLError as exc:
-            raise SourceError(f"Cannot reach {self.s.url}: {exc.reason}",
-                              hint="Check DATAVERSE_URL and your network.") from exc
+            raise SourceError(f"Cannot reach {self.s.url}: {exc.reason}", hint="Check DATAVERSE_URL and your network.") from exc
 
     # -- metadata
     def entity_set(self, table: str) -> str:
@@ -212,15 +244,23 @@ class DataverseSource:
         return self._tables
 
     def columns(self, table: str) -> list[dict[str, Any]]:
-        data = self._get(f"{self.base}EntityDefinitions(LogicalName='{table}')/Attributes"
-                         "?$select=LogicalName,AttributeType,IsValidForRead")
-        return sorted(({"name": a["LogicalName"], "type": a.get("AttributeType")}
-                       for a in data.get("value", []) if a.get("IsValidForRead", True)), key=lambda c: c["name"])
+        data = self._get(
+            f"{self.base}EntityDefinitions(LogicalName='{table}')/Attributes?$select=LogicalName,AttributeType,IsValidForRead"
+        )
+        return sorted(
+            (
+                {"name": a["LogicalName"], "type": a.get("AttributeType")}
+                for a in data.get("value", [])
+                if a.get("IsValidForRead", True)
+            ),
+            key=lambda c: c["name"],
+        )
 
     def options(self, table: str, column: str) -> dict[int, str]:
         data = self._get(
             f"{self.base}EntityDefinitions(LogicalName='{table}')/Attributes(LogicalName='{column}')"
-            "/Microsoft.Dynamics.CRM.PicklistAttributeMetadata?$select=LogicalName&$expand=OptionSet($select=Options)")
+            "/Microsoft.Dynamics.CRM.PicklistAttributeMetadata?$select=LogicalName&$expand=OptionSet($select=Options)"
+        )
         out: dict[int, str] = {}
         for opt in (data.get("OptionSet") or {}).get("Options", []):
             text = ((opt.get("Label") or {}).get("UserLocalizedLabel") or {}).get("Label")
@@ -229,12 +269,24 @@ class DataverseSource:
 
     def describe(self) -> dict[str, Any]:
         who = self._get(self.base + "WhoAmI")
-        return {"mode": "live", "environment": self.s.url, "auth": self.s.auth,
-                "user_id": who.get("UserId"), "organization_id": who.get("OrganizationId")}
+        return {
+            "mode": "live",
+            "environment": self.s.url,
+            "auth": self.s.auth,
+            "user_id": who.get("UserId"),
+            "organization_id": who.get("OrganizationId"),
+        }
 
     # -- data
-    def fetch(self, table: str, *, select: list[str] | None = None, filter: str | None = None,
-              orderby: str | None = None, top: int | None = None) -> list[Row]:
+    def fetch(
+        self,
+        table: str,
+        *,
+        select: list[str] | None = None,
+        filter: str | None = None,
+        orderby: str | None = None,
+        top: int | None = None,
+    ) -> list[Row]:
         params: dict[str, str] = {}
         if select:
             params["$select"] = ",".join(select)
@@ -255,7 +307,6 @@ class DataverseSource:
             if top and len(rows) >= top:
                 return rows[:top]
         return rows
-
 
     def fetch_links(self, table: str) -> list[Row]:
         """Rows of a many to many link table as {left key: id, right key: id}.
@@ -313,8 +364,9 @@ class SnapshotSource:
         except ValueError as exc:
             raise SourceError(f"Snapshot file is not valid JSON: {path}") from exc
         if not isinstance(doc, dict) or not isinstance(doc.get("tables"), dict):
-            raise SourceError("Snapshot must be a JSON object with a 'tables' object.",
-                              hint="Create one with save_snapshot in live mode.")
+            raise SourceError(
+                "Snapshot must be a JSON object with a 'tables' object.", hint="Create one with save_snapshot in live mode."
+            )
         self.exported_at = doc.get("exportedAt")
         self.instance = doc.get("instance")
         self._data: dict[str, list[Row]] = {}
@@ -327,13 +379,18 @@ class SnapshotSource:
         return {"mode": "snapshot", "file": str(self.path), "environment": self.instance, "exported_at": self.exported_at}
 
     def tables(self) -> dict[str, dict[str, Any]]:
-        return {n: {"entity_set": None, "is_intersect": TABLES.get(n, {}).get("ring") == "link", "rows": len(r)}
-                for n, r in self._data.items()}
+        return {
+            n: {"entity_set": None, "is_intersect": TABLES.get(n, {}).get("ring") == "link", "rows": len(r)}
+            for n, r in self._data.items()
+        }
 
     def columns(self, table: str) -> list[dict[str, Any]]:
         if table not in self._data:
-            raise SourceError(f"Table '{table}' is not in this snapshot.", status=404,
-                              hint="Tables in the snapshot: " + ", ".join(sorted(self._data)))
+            raise SourceError(
+                f"Table '{table}' is not in this snapshot.",
+                status=404,
+                hint="Tables in the snapshot: " + ", ".join(sorted(self._data)),
+            )
         seen: dict[str, str] = {}
         for row in self._data[table][:500]:
             for key, value in row.items():
@@ -356,14 +413,23 @@ class SnapshotSource:
                 out[value] = str(row[column + "_label"])
         return out
 
-    def fetch(self, table: str, *, select: list[str] | None = None, filter: str | None = None,
-              orderby: str | None = None, top: int | None = None) -> list[Row]:
+    def fetch(
+        self,
+        table: str,
+        *,
+        select: list[str] | None = None,
+        filter: str | None = None,
+        orderby: str | None = None,
+        top: int | None = None,
+    ) -> list[Row]:
         if table not in self._data:
-            raise SourceError(f"Table '{table}' is not in this snapshot.", status=404,
-                              hint="Tables in the snapshot: " + ", ".join(sorted(self._data)))
+            raise SourceError(
+                f"Table '{table}' is not in this snapshot.",
+                status=404,
+                hint="Tables in the snapshot: " + ", ".join(sorted(self._data)),
+            )
         where, _ = odata.compile_filter(filter)
-        return odata.apply(self._data[table], select=select or [], where=where,
-                           orderby=odata.check_orderby(orderby), top=top)
+        return odata.apply(self._data[table], select=select or [], where=where, orderby=odata.check_orderby(orderby), top=top)
 
 
 def make_source(settings: Settings) -> Source:

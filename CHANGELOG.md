@@ -15,3 +15,15 @@ First version.
   and reported as `unresolved_dependency`.
 * Classic (Power Virtual Agents) component types are named, not guessed.
 * Redirects are never followed, so a token cannot be carried to another host.
+* Hardening found by property tests and the fuzzer:
+  * YAML with an impossible date, very deep nesting or keys that are not text no longer breaks a decoder.
+  * `DATAVERSE_URL` must be a plain `https://host`. An address with a user name, a blank or a broken
+    IPv6 part is refused as a configuration error.
+* Every tool has a human title next to its annotations.
+* The tool names and arguments are pinned in `tests/tool_contract.json`.
+* Property tests (Hypothesis) and a fuzzer (atheris) for filters, agent YAML and the environment address.
+* CI on Linux, Windows and macOS for Python 3.10 to 3.13, CodeQL, OpenSSF Scorecard, Dependabot with a
+  7 day cooldown, GitHub Actions pinned by commit SHA.
+* Release workflow: PyPI Trusted Publishing, Sigstore signatures and a CycloneDX SBOM.
+* `server.json` for the MCP registry.
+* Security policy, contributing guide, code of conduct, support guide, issue and pull request templates.

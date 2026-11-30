@@ -65,7 +65,7 @@ def _tokens(text: str) -> list[tuple[str, Any]]:
             break
         m = _TOKEN.match(text, pos)
         if not m:
-            raise FilterError(f"filter: cannot read near '{text[pos:pos + 20]}'.")
+            raise FilterError(f"filter: cannot read near '{text[pos : pos + 20]}'.")
         pos = m.end()
         if m.group("str") is not None:
             out.append(("value", m.group("str")[1:-1].replace("''", "'")))
@@ -219,8 +219,7 @@ def compile_filter(text: str | None) -> tuple[Predicate, set[str]]:
     return parser.parse(), parser.columns
 
 
-def apply(rows: list[Row], *, select: list[str], where: Predicate, orderby: list[tuple[str, bool]],
-          top: int | None) -> list[Row]:
+def apply(rows: list[Row], *, select: list[str], where: Predicate, orderby: list[tuple[str, bool]], top: int | None) -> list[Row]:
     out = [r for r in rows if where(r)]
     for column, descending in reversed(orderby):
         out.sort(key=lambda r: (r.get(column) is None, str(r.get(column) or "").lower()), reverse=descending)

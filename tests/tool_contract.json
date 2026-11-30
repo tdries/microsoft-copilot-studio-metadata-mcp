@@ -1,0 +1,127 @@
+{
+  "aggregate": {
+    "props": [
+      "by",
+      "filter",
+      "table",
+      "top"
+    ],
+    "required": [
+      "by",
+      "table"
+    ]
+  },
+  "compare_agents": {
+    "props": [
+      "a",
+      "b"
+    ],
+    "required": [
+      "a",
+      "b"
+    ]
+  },
+  "describe_model": {
+    "props": [
+      "section"
+    ],
+    "required": []
+  },
+  "describe_table": {
+    "props": [
+      "table"
+    ],
+    "required": [
+      "table"
+    ]
+  },
+  "diff_snapshot": {
+    "props": [
+      "newer",
+      "older"
+    ],
+    "required": []
+  },
+  "find_agents_using": {
+    "props": [
+      "kind",
+      "what"
+    ],
+    "required": []
+  },
+  "get_agent": {
+    "props": [
+      "agent",
+      "detail"
+    ],
+    "required": [
+      "agent"
+    ]
+  },
+  "get_component": {
+    "props": [
+      "component_id",
+      "include_raw"
+    ],
+    "required": [
+      "component_id"
+    ]
+  },
+  "inventory_health": {
+    "props": [
+      "agent",
+      "category",
+      "severity",
+      "stale_days"
+    ],
+    "required": []
+  },
+  "list_agents": {
+    "props": [
+      "authentication",
+      "limit",
+      "name_contains",
+      "owner_contains",
+      "published",
+      "uses"
+    ],
+    "required": []
+  },
+  "query": {
+    "props": [
+      "filter",
+      "orderby",
+      "select",
+      "table",
+      "top"
+    ],
+    "required": [
+      "table"
+    ]
+  },
+  "save_snapshot": {
+    "props": [
+      "label"
+    ],
+    "required": []
+  },
+  "search": {
+    "props": [
+      "limit",
+      "text"
+    ],
+    "required": [
+      "text"
+    ]
+  },
+  "server_info": {
+    "props": [
+      "refresh"
+    ],
+    "required": []
+  },
+  "verify_model": {
+    "props": [],
+    "required": []
+  }
+}

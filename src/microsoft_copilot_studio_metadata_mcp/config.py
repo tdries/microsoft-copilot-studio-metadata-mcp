@@ -8,6 +8,7 @@ Two modes:
 from __future__ import annotations
 
 import os
+import re
 import urllib.parse
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -15,10 +16,17 @@ from pathlib import Path
 
 # Tokens are only ever sent to these host suffixes. Sovereign clouds included.
 _DATAVERSE_SUFFIXES = (
-    ".dynamics.com", ".dynamics.cn", ".microsoftdynamics.us", ".microsoftdynamics.de",
-    ".appsplatform.us", ".dynamics.eaglex.ic.gov", ".dynamics.microsoft.scloud",
+    ".dynamics.com",
+    ".dynamics.cn",
+    ".microsoftdynamics.us",
+    ".microsoftdynamics.de",
+    ".appsplatform.us",
+    ".dynamics.eaglex.ic.gov",
+    ".dynamics.microsoft.scloud",
 )
 _TRUE = ("1", "true", "yes", "on")
+# scheme://host[:port] and nothing else: no user info, no backslash, no blank. The token goes to this host.
+_ORIGIN = re.compile(r"^[a-z][a-z0-9+.-]*://[A-Za-z0-9.-]+(:[0-9]{1,5})?$")
 
 
 def normalize_url(url: str) -> str:
@@ -28,14 +36,17 @@ def normalize_url(url: str) -> str:
         return ""
     if "://" not in url:
         url = "https://" + url
-    parts = urllib.parse.urlsplit(url)
-    return f"{parts.scheme}://{parts.netloc}".rstrip("/")
+    try:
+        parts = urllib.parse.urlsplit(url)
+    except ValueError:  # for example a half written IPv6 address
+        return url
+    return f"{parts.scheme.lower()}://{parts.netloc}".rstrip("/")
 
 
 @dataclass
 class Settings:
-    url: str = ""                      # https://<org>.crm4.dynamics.com
-    auth: str = "azcli"                # azcli | client_secret | token
+    url: str = ""  # https://<org>.crm4.dynamics.com
+    auth: str = "azcli"  # azcli | client_secret | token
     tenant_id: str | None = None
     client_id: str | None = None
     client_secret: str | None = None
@@ -65,6 +76,8 @@ class Settings:
                 "Settings > Session details > Instance url), or AGENT_SNAPSHOT_FILE to work from an export."
             )
         if url:
+            if not _ORIGIN.match(url):
+                raise RuntimeError("DATAVERSE_URL must be a plain address: https://host, with no user name, path or spaces.")
             parts = urllib.parse.urlsplit(url)
             host = parts.hostname or ""
             if parts.scheme != "https":
@@ -93,11 +106,16 @@ class Settings:
                 return default
 
         settings = cls(
-            url=url, auth=auth, tenant_id=val("AZURE_TENANT_ID") or None, client_id=val("AZURE_CLIENT_ID") or None,
-            client_secret=secret, access_token=token,
+            url=url,
+            auth=auth,
+            tenant_id=val("AZURE_TENANT_ID") or None,
+            client_id=val("AZURE_CLIENT_ID") or None,
+            client_secret=secret,
+            access_token=token,
             snapshot_file=Path(snapshot).expanduser() if snapshot else None,
             include_transcripts=val("AGENT_INCLUDE_TRANSCRIPTS").lower() in _TRUE,
-            timeout=number("DATAVERSE_TIMEOUT", 60.0), cache_seconds=number("AGENT_CACHE_SECONDS", 300.0),
+            timeout=number("DATAVERSE_TIMEOUT", 60.0),
+            cache_seconds=number("AGENT_CACHE_SECONDS", 300.0),
         )
         if val("AGENT_SNAPSHOT_DIR"):
             settings.snapshot_dir = Path(val("AGENT_SNAPSHOT_DIR")).expanduser()

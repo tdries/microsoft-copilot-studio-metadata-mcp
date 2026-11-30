@@ -1,0 +1,71 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+  "name": "io.github.tdries/microsoft-copilot-studio-metadata-mcp",
+  "description": "Ask any question about your Microsoft Copilot Studio agents. Read only, over Dataverse.",
+  "status": "active",
+  "repository": {
+    "url": "https://github.com/tdries/microsoft-copilot-studio-metadata-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "microsoft-copilot-studio-metadata-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "DATAVERSE_URL",
+          "description": "The environment address, https://yourorg.crm4.dynamics.com. Not needed in snapshot mode",
+          "isRequired": false
+        },
+        {
+          "name": "DATAVERSE_AUTH",
+          "description": "azcli (default, uses your az login), client_secret or token",
+          "isRequired": false
+        },
+        {
+          "name": "AZURE_TENANT_ID",
+          "description": "Tenant id, for client_secret auth or a guest tenant",
+          "isRequired": false
+        },
+        {
+          "name": "AZURE_CLIENT_ID",
+          "description": "App registration id, for client_secret auth",
+          "isRequired": false
+        },
+        {
+          "name": "AZURE_CLIENT_SECRET",
+          "description": "App registration secret, for client_secret auth",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "DATAVERSE_ACCESS_TOKEN",
+          "description": "A ready bearer token, for short tests",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "AGENT_SNAPSHOT_FILE",
+          "description": "Answer from an export file instead of a live environment: no network, no credentials",
+          "isRequired": false
+        },
+        {
+          "name": "AGENT_INCLUDE_TRANSCRIPTS",
+          "description": "1 makes conversation transcripts readable. Personal data: off by default",
+          "isRequired": false
+        },
+        {
+          "name": "AGENT_LOG_LEVEL",
+          "description": "DEBUG, INFO (default), WARNING or ERROR. DEBUG logs each HTTP call (method and path) to stderr",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}

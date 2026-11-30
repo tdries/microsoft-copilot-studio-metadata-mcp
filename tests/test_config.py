@@ -14,21 +14,31 @@ def test_modes_and_auth_selection() -> None:
     assert (s.mode, s.auth, s.include_transcripts) == ("live", "azcli", False)
     s = Settings.from_env({"DATAVERSE_URL": "contoso.crm4.dynamics.com", "DATAVERSE_ACCESS_TOKEN": "x"})
     assert s.auth == "token"
-    s = Settings.from_env({"DATAVERSE_URL": "https://c.crm.dynamics.com", "AZURE_TENANT_ID": "t", "AZURE_CLIENT_ID": "c", "AZURE_CLIENT_SECRET": "s"})
+    s = Settings.from_env(
+        {
+            "DATAVERSE_URL": "https://c.crm.dynamics.com",
+            "AZURE_TENANT_ID": "t",
+            "AZURE_CLIENT_ID": "c",
+            "AZURE_CLIENT_SECRET": "s",
+        }
+    )
     assert s.auth == "client_secret"
     s = Settings.from_env({"AGENT_SNAPSHOT_FILE": "~/x.json", "AGENT_INCLUDE_TRANSCRIPTS": "yes", "AGENT_CACHE_SECONDS": "junk"})
     assert s.mode == "snapshot" and s.include_transcripts and s.cache_seconds == 300.0
 
 
-@pytest.mark.parametrize("env", [
-    {},
-    {"DATAVERSE_URL": "http://contoso.crm4.dynamics.com"},
-    {"DATAVERSE_URL": "https://dynamics.com.evil.example"},
-    {"DATAVERSE_URL": "https://evil.example/contoso.crm4.dynamics.com"},
-    {"DATAVERSE_URL": "https://c.crm.dynamics.com", "DATAVERSE_AUTH": "magic"},
-    {"DATAVERSE_URL": "https://c.crm.dynamics.com", "DATAVERSE_AUTH": "client_secret"},
-    {"DATAVERSE_URL": "https://c.crm.dynamics.com", "DATAVERSE_AUTH": "token"},
-])
+@pytest.mark.parametrize(
+    "env",
+    [
+        {},
+        {"DATAVERSE_URL": "http://contoso.crm4.dynamics.com"},
+        {"DATAVERSE_URL": "https://dynamics.com.evil.example"},
+        {"DATAVERSE_URL": "https://evil.example/contoso.crm4.dynamics.com"},
+        {"DATAVERSE_URL": "https://c.crm.dynamics.com", "DATAVERSE_AUTH": "magic"},
+        {"DATAVERSE_URL": "https://c.crm.dynamics.com", "DATAVERSE_AUTH": "client_secret"},
+        {"DATAVERSE_URL": "https://c.crm.dynamics.com", "DATAVERSE_AUTH": "token"},
+    ],
+)
 def test_refuses_unsafe_or_incomplete_settings(env: dict[str, str]) -> None:
     with pytest.raises(RuntimeError):
         Settings.from_env(env)

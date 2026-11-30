@@ -40,7 +40,7 @@ def load_yaml(text: Any) -> Any:
         return None
     try:
         return yaml.safe_load(text)
-    except yaml.YAMLError:
+    except Exception:  # YAMLError, but also ValueError (impossible dates) and RecursionError (deep nesting)
         return None
 
 
@@ -115,8 +115,9 @@ def decode_topic(doc: dict[str, Any], schemaname: str = "") -> dict[str, Any]:
     begin = as_dict(doc.get("beginDialog"))
     trigger = str(begin.get("kind") or "Unknown")
     kinds: Counter[str] = Counter()
-    facts: dict[str, list[Any]] = {k: [] for k in (
-        "redirects_to", "flows", "connection_references", "operations", "http_urls", "asks_for", "variables")}
+    facts: dict[str, list[Any]] = {
+        k: [] for k in ("redirects_to", "flows", "connection_references", "operations", "http_urls", "asks_for", "variables")
+    }
     _walk_steps(begin.get("actions"), kinds, facts)
     suffix = schemaname.rsplit(".topic.", 1)[-1] if ".topic." in schemaname else ""
     if trigger in SYSTEM_TRIGGERS:
@@ -127,8 +128,11 @@ def decode_topic(doc: dict[str, Any], schemaname: str = "") -> dict[str, Any]:
         origin = "custom"
     phrases = get(begin, "intent", "triggerQueries", default=[]) or []
     return {
-        "kind": "AdaptiveDialog", "is": "topic", "decoded": True,
-        "trigger": trigger, "origin": origin,
+        "kind": "AdaptiveDialog",
+        "is": "topic",
+        "decoded": True,
+        "trigger": trigger,
+        "origin": origin,
         "trigger_phrases": [str(p) for p in phrases][:50] if isinstance(phrases, list) else [],
         "model_description": doc.get("modelDescription"),
         "step_count": sum(kinds.values()),
@@ -158,7 +162,9 @@ def decode_action(doc: dict[str, Any]) -> dict[str, Any]:
     is_mcp = details.get("kind") == "ModelContextProtocolMetadata"
     inputs = [i for i in as_list(doc.get("inputs")) if isinstance(i, dict)]
     return {
-        "kind": "TaskDialog", "is": "action", "decoded": True,
+        "kind": "TaskDialog",
+        "is": "action",
+        "decoded": True,
         "display_name": doc.get("modelDisplayName"),
         "model_description": doc.get("modelDescription"),
         "action_kind": kind,
@@ -170,8 +176,10 @@ def decode_action(doc: dict[str, Any]) -> dict[str, Any]:
         # Invoker = the end user's own credentials. Maker = everyone acts with the maker's credentials.
         "credential_mode": get(action, "connectionProperties", "mode"),
         "confirmation": get(doc, "confirmation", "mode"),
-        "inputs": [{"name": i.get("propertyName") or i.get("name"), "filled_by": i.get("kind"),
-                    "description": i.get("description")} for i in inputs][:40],
+        "inputs": [
+            {"name": i.get("propertyName") or i.get("name"), "filled_by": i.get("kind"), "description": i.get("description")}
+            for i in inputs
+        ][:40],
         "outputs": [o.get("propertyName") for o in as_list(doc.get("outputs")) if isinstance(o, dict)][:40],
     }
 
@@ -182,7 +190,9 @@ def decode_instructions(doc: dict[str, Any]) -> dict[str, Any]:
     caps = as_dict(doc.get("gptCapabilities"))
     starters = [s for s in as_list(doc.get("conversationStarters")) if isinstance(s, dict)]
     return {
-        "kind": "GptComponentMetadata", "is": "instructions", "decoded": True,
+        "kind": "GptComponentMetadata",
+        "is": "instructions",
+        "decoded": True,
         "display_name": doc.get("displayName"),
         "instructions": text,
         "instruction_chars": len(text),
@@ -209,7 +219,9 @@ def decode_knowledge(doc: dict[str, Any]) -> dict[str, Any]:
     source = as_dict(doc.get("source"))
     kind = str(source.get("kind") or "Unknown")
     return {
-        "kind": "KnowledgeSourceConfiguration", "is": "knowledge source", "decoded": True,
+        "kind": "KnowledgeSourceConfiguration",
+        "is": "knowledge source",
+        "decoded": True,
         "source_kind": kind,
         "source_type": _KNOWLEDGE_LABELS.get(kind, kind),
         "site": source.get("site") or source.get("url"),
@@ -234,8 +246,12 @@ def decode_component(row: dict[str, Any]) -> dict[str, Any]:
     code = row.get("componenttype")
     if isinstance(code, int) and 0 <= code <= 8:
         # Classic (Power Virtual Agents) parts keep their definition in other columns, not as YAML.
-        return {"kind": kind, "is": "classic component", "decoded": True,
-                "note": "Classic component type; its definition is not YAML and is not decoded."}
+        return {
+            "kind": kind,
+            "is": "classic component",
+            "decoded": True,
+            "note": "Classic component type; its definition is not YAML and is not decoded.",
+        }
     if not text:
         return {"kind": None, "is": "empty", "decoded": False}
     doc = load_yaml(text)
@@ -250,12 +266,17 @@ def decode_component(row: dict[str, Any]) -> dict[str, Any]:
     except Exception:  # an unexpected shape must never break an answer
         return {"kind": kind, "is": YAML_KINDS.get(kind, {}).get("is", "unknown"), "decoded": False}
     known = YAML_KINDS.get(kind)
-    return {"kind": kind or None, "is": known["is"] if known else "unknown", "decoded": bool(known),
-            "top_level_keys": sorted(doc.keys())[:40]}
+    return {
+        "kind": kind or None,
+        "is": known["is"] if known else "unknown",
+        "decoded": bool(known),
+        "top_level_keys": sorted(map(str, doc.keys()))[:40],  # keys can be null or numbers
+    }
 
 
 def decode_bot_settings(row: dict[str, Any]) -> dict[str, Any]:
     """The switches hidden in bot.configuration, applicationmanifestinformation and synchronizationstatus."""
+
     def obj(column: str) -> dict[str, Any]:
         value = load_json(row.get(column))
         return value if isinstance(value, dict) else {}

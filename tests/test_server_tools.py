@@ -7,9 +7,23 @@ from typing import Any
 
 from .conftest import A1, A2, A3, call
 
-TOOLS = ["server_info", "describe_model", "describe_table", "verify_model", "query", "aggregate", "list_agents",
-         "get_agent", "get_component", "search", "find_agents_using", "inventory_health", "compare_agents",
-         "save_snapshot", "diff_snapshot"]
+TOOLS = [
+    "server_info",
+    "describe_model",
+    "describe_table",
+    "verify_model",
+    "query",
+    "aggregate",
+    "list_agents",
+    "get_agent",
+    "get_component",
+    "search",
+    "find_agents_using",
+    "inventory_health",
+    "compare_agents",
+    "save_snapshot",
+    "diff_snapshot",
+]
 
 
 def test_tool_contract(srv: Any) -> None:
@@ -26,7 +40,13 @@ def test_tool_contract(srv: Any) -> None:
 
 def test_server_info(srv: Any) -> None:
     r = call(srv.server_info)
-    assert r["mode"] == "snapshot" and r["agents"] == 3 and r["components"] == 15 and r["components_without_visible_agent"] == 1 and r["published_agents"] == 2
+    assert (
+        r["mode"] == "snapshot"
+        and r["agents"] == 3
+        and r["components"] == 15
+        and r["components_without_visible_agent"] == 1
+        and r["published_agents"] == 2
+    )
     assert r["components_by_kind"]["topic"] == 5 and r["transcripts_enabled"] is False
 
 
@@ -76,8 +96,13 @@ def test_aggregate(srv: Any) -> None:
     assert (top["componenttype"], top["componenttype_meaning"], top["count"]) == (9, "Topic", 8)
     assert {"componenttype": 2, "componenttype_meaning": "Variable (classic)", "count": 1} in r["groups"]
     r = call(srv.aggregate, table="bot", by="authenticationmode,accesscontrolpolicy")
-    assert {"authenticationmode": 1, "accesscontrolpolicy": 0, "authenticationmode_meaning": "None",
-            "accesscontrolpolicy_meaning": "Any user", "count": 1} in r["groups"]
+    assert {
+        "authenticationmode": 1,
+        "accesscontrolpolicy": 0,
+        "authenticationmode_meaning": "None",
+        "accesscontrolpolicy_meaning": "Any user",
+        "count": 1,
+    } in r["groups"]
     assert "error" in call(srv.aggregate, table="botcomponent", by="data")
 
 
@@ -112,7 +137,9 @@ def test_get_agent_resolution_and_content(srv: Any) -> None:
 def test_get_component(srv: Any) -> None:
     cid = "00000000-0000-0000-0000-000000000004"
     r = call(srv.get_component, component_id=cid)
-    assert r["agent"] == "Helpdesk" and r["decoded"]["credential_mode"] == "Maker" and r["raw_yaml"].startswith("kind: TaskDialog")
+    assert (
+        r["agent"] == "Helpdesk" and r["decoded"]["credential_mode"] == "Maker" and r["raw_yaml"].startswith("kind: TaskDialog")
+    )
     assert "raw_yaml" not in call(srv.get_component, component_id=cid, include_raw=False)
     assert call(srv.get_component, component_id="nope")["status"] == 404
 
@@ -137,19 +164,33 @@ def test_inventory_health_rules(srv: Any) -> None:
     r = call(srv.inventory_health)
     rules = {(f["rule"], f["agent"]) for f in r["results"]}
     expected = {
-        ("no_authentication", "Agent 3"), ("open_to_any_user", "Agent 3"), ("low_content_moderation", "Agent 3"),
-        ("never_published", "Agent 3"), ("default_name", "Agent 3"), ("empty_agent", "Agent 3"),
-        ("maker_credentials", "Helpdesk"), ("raw_http_calls", "Helpdesk"), ("web_browsing", "Helpdesk"),
-        ("unpublished_changes", "Helpdesk"), ("action_without_description", "Helpdesk"),
-        ("model_knowledge_fallback", "Helpdesk"), ("undecoded_components", "Helpdesk"),
-        ("stale", "Helpdesk copy"), ("duplicate_instructions", "Helpdesk"), ("unresolved_dependency", "Helpdesk"), ("duplicate_instructions", "Helpdesk copy"),
+        ("no_authentication", "Agent 3"),
+        ("open_to_any_user", "Agent 3"),
+        ("low_content_moderation", "Agent 3"),
+        ("never_published", "Agent 3"),
+        ("default_name", "Agent 3"),
+        ("empty_agent", "Agent 3"),
+        ("maker_credentials", "Helpdesk"),
+        ("raw_http_calls", "Helpdesk"),
+        ("web_browsing", "Helpdesk"),
+        ("unpublished_changes", "Helpdesk"),
+        ("action_without_description", "Helpdesk"),
+        ("model_knowledge_fallback", "Helpdesk"),
+        ("undecoded_components", "Helpdesk"),
+        ("stale", "Helpdesk copy"),
+        ("duplicate_instructions", "Helpdesk"),
+        ("unresolved_dependency", "Helpdesk"),
+        ("duplicate_instructions", "Helpdesk copy"),
     }
     assert expected <= rules, expected - rules
     assert r["results"][0]["severity"] == "high"
     high = [f for f in r["results"] if f["rule"] == "no_authentication"][0]
     assert high["severity"] == "high"  # no sign in AND a knowledge source
     assert call(srv.inventory_health, category="security", agent="agent 3")["by_rule"].keys() == {
-        "no_authentication", "open_to_any_user", "low_content_moderation"}
+        "no_authentication",
+        "open_to_any_user",
+        "low_content_moderation",
+    }
     assert call(srv.inventory_health, severity="high")["findings"] == 2
 
 
@@ -169,8 +210,14 @@ def test_snapshot_roundtrip_and_diff(srv: Any, snapshot_file: Any, fixture_doc: 
     doc["tables"]["bot"] = [b for b in doc["tables"]["bot"] if b["botid"] != A3]
     doc["tables"]["bot"][1]["authenticationmode"] = 2
     doc["tables"]["botcomponent"][0]["data"] += "    - kind: SendActivity\n      id: a2\n"
-    doc["tables"]["bot"].append({**doc["tables"]["bot"][0], "botid": "00000000-0000-0000-0000-0000000000a9", "name": "New one",
-                                 "schemaname": "contoso_new"})
+    doc["tables"]["bot"].append(
+        {
+            **doc["tables"]["bot"][0],
+            "botid": "00000000-0000-0000-0000-0000000000a9",
+            "name": "New one",
+            "schemaname": "contoso_new",
+        }
+    )
     snapshot_file.write_text(json.dumps(doc), encoding="utf-8")
     srv.reset()
     d = call(srv.diff_snapshot, older=saved["saved"])

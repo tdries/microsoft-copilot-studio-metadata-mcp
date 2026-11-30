@@ -65,18 +65,43 @@ class Fake(BaseHTTPRequestHandler):
         if name == "WhoAmI":
             return self._send(200, {"UserId": "u1", "OrganizationId": "o1"})
         if name == "EntityDefinitions":
-            return self._send(200, {"value": [{"LogicalName": n, "EntitySetName": n + "set", "IsIntersect": "_" in n} for n in tables] +
-                                    [{"LogicalName": "botsurprise", "EntitySetName": "botsurprises", "IsIntersect": False}]})
+            return self._send(
+                200,
+                {
+                    "value": [{"LogicalName": n, "EntitySetName": n + "set", "IsIntersect": "_" in n} for n in tables]
+                    + [{"LogicalName": "botsurprise", "EntitySetName": "botsurprises", "IsIntersect": False}]
+                },
+            )
         if name.startswith("EntityDefinitions("):
             return self._send(200, {"EntitySetName": name.split("'")[1] + "set"})
         if name == "Attributes":
-            return self._send(200, {"value": [{"LogicalName": "name", "AttributeType": "String"},
-                                              {"LogicalName": "hidden", "AttributeType": "String", "IsValidForRead": False}]})
+            return self._send(
+                200,
+                {
+                    "value": [
+                        {"LogicalName": "name", "AttributeType": "String"},
+                        {"LogicalName": "hidden", "AttributeType": "String", "IsValidForRead": False},
+                    ]
+                },
+            )
         if name.endswith("PicklistAttributeMetadata"):
-            return self._send(200, {"OptionSet": {"Options": [
-                {"Value": 9, "Label": {"UserLocalizedLabel": {"Label": "Onderwerp (V2)"}}},
-                {"Value": 77, "Label": {"UserLocalizedLabel": {"Label": "Brand new kind"}}}]}})
-        sets = {"bots": "bot", "botcomponents": "botcomponent", "workflows": "workflow", "connectionreferences": "connectionreference"}
+            return self._send(
+                200,
+                {
+                    "OptionSet": {
+                        "Options": [
+                            {"Value": 9, "Label": {"UserLocalizedLabel": {"Label": "Onderwerp (V2)"}}},
+                            {"Value": 77, "Label": {"UserLocalizedLabel": {"Label": "Brand new kind"}}},
+                        ]
+                    }
+                },
+            )
+        sets = {
+            "bots": "bot",
+            "botcomponents": "botcomponent",
+            "workflows": "workflow",
+            "connectionreferences": "connectionreference",
+        }
         table = sets.get(name) or (name[:-3] if name.endswith("set") else name)
         if name.endswith("set") and Fake.no_set:
             return self._send(404, {"error": {"message": "Resource not found for the segment"}})
@@ -100,7 +125,7 @@ class Fake(BaseHTTPRequestHandler):
                 r["_ownerid_value" + FMT] = r.pop("_ownerid_value_label")
                 r["@odata.etag"] = 'W/"1"'
         skip = int(q.get("$skiptoken", ["0"])[0])
-        page = rows[skip: skip + 5]
+        page = rows[skip : skip + 5]
         body: dict[str, Any] = {"value": page}
         if skip + 5 < len(rows):
             host = self.headers["Host"]
@@ -130,7 +155,12 @@ def test_query_options_are_encoded(live: DataverseSource) -> None:
     live.fetch("bot", select=["name"], filter="contains(name,'a&b') and publishedon eq null", orderby="name desc", top=2)
     path = Fake.seen[-1][1]
     q = urllib.parse.parse_qs(urllib.parse.urlsplit(path).query)
-    assert q == {"$select": ["name"], "$filter": ["contains(name,'a&b') and publishedon eq null"], "$orderby": ["name desc"], "$top": ["2"]}
+    assert q == {
+        "$select": ["name"],
+        "$filter": ["contains(name,'a&b') and publishedon eq null"],
+        "$orderby": ["name desc"],
+        "$top": ["2"],
+    }
 
 
 def test_whole_inventory_loads_over_http_with_get_only(live: DataverseSource) -> None:
@@ -146,8 +176,10 @@ def test_whole_inventory_loads_over_http_with_get_only(live: DataverseSource) ->
 
 
 def test_links_read_the_intersect_set_and_fall_back_to_expand(live: DataverseSource) -> None:
-    expected = [{"botcomponentid": "00000000-0000-0000-0000-000000000002", "workflowid": fx.FLOW},
-                {"botcomponentid": "00000000-0000-0000-0000-000000000004", "workflowid": fx.GONE_FLOW}]  # duplicate dropped
+    expected = [
+        {"botcomponentid": "00000000-0000-0000-0000-000000000002", "workflowid": fx.FLOW},
+        {"botcomponentid": "00000000-0000-0000-0000-000000000004", "workflowid": fx.GONE_FLOW},
+    ]  # duplicate dropped
     assert live.fetch_links("botcomponent_workflow") == expected
     assert "botcomponent_workflowset?%24select=botcomponentid%2Cworkflowid" in Fake.seen[-1][1]
     Fake.no_set = True

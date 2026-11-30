@@ -20,20 +20,53 @@ from .client import Row, Source, SourceError
 from .model import TABLES, label
 
 BOT_COLUMNS = [
-    "botid", "name", "schemaname", "authenticationmode", "authenticationtrigger", "accesscontrolpolicy",
-    "authorizedsecuritygroupids", "configuration", "applicationmanifestinformation", "synchronizationstatus",
-    "publishedon", "createdon", "modifiedon", "language", "template", "statecode", "statuscode", "ismanaged",
-    "_ownerid_value", "_createdby_value", "_modifiedby_value", "_publishedby_value",
+    "botid",
+    "name",
+    "schemaname",
+    "authenticationmode",
+    "authenticationtrigger",
+    "accesscontrolpolicy",
+    "authorizedsecuritygroupids",
+    "configuration",
+    "applicationmanifestinformation",
+    "synchronizationstatus",
+    "publishedon",
+    "createdon",
+    "modifiedon",
+    "language",
+    "template",
+    "statecode",
+    "statuscode",
+    "ismanaged",
+    "_ownerid_value",
+    "_createdby_value",
+    "_modifiedby_value",
+    "_publishedby_value",
 ]
 COMPONENT_COLUMNS = [
-    "botcomponentid", "name", "schemaname", "componenttype", "data", "description", "createdon", "modifiedon",
-    "_parentbotid_value", "_parentbotcomponentid_value", "_parentbotcomponentcollectionid_value", "_ownerid_value",
+    "botcomponentid",
+    "name",
+    "schemaname",
+    "componenttype",
+    "data",
+    "description",
+    "createdon",
+    "modifiedon",
+    "_parentbotid_value",
+    "_parentbotcomponentid_value",
+    "_parentbotcomponentcollectionid_value",
+    "_ownerid_value",
 ]
 LINK_TABLES = [name for name, spec in TABLES.items() if spec["ring"] == "link"]
 REF_NAME = {  # ref table -> column that names a row
-    "connectionreference": "connectionreferencedisplayname", "workflow": "name", "dvtablesearch": "name",
-    "environmentvariabledefinition": "schemaname", "aipluginoperation": "name", "msdyn_aimodel": "msdyn_name",
-    "botcomponentcollection": "name", "botcontentpack": "name",
+    "connectionreference": "connectionreferencedisplayname",
+    "workflow": "name",
+    "dvtablesearch": "name",
+    "environmentvariabledefinition": "schemaname",
+    "aipluginoperation": "name",
+    "msdyn_aimodel": "msdyn_name",
+    "botcomponentcollection": "name",
+    "botcontentpack": "name",
 }
 REF_EXTRA = {"connectionreference": ["connectionreferencelogicalname", "connectorid"], "workflow": ["category", "statecode"]}
 REF_FILTER = {"workflow": "category eq 5"}  # cloud flows only; never classic workflows or their definitions
@@ -79,8 +112,12 @@ class Component:
         if self.role == "topic":
             out.update(trigger=d.get("trigger"), origin=d.get("origin"), steps=d.get("step_count"))
         elif self.role == "action":
-            out.update(calls=d.get("calls"), connector=d.get("connector"), operation=d.get("operation"),
-                       credential_mode=d.get("credential_mode"))
+            out.update(
+                calls=d.get("calls"),
+                connector=d.get("connector"),
+                operation=d.get("operation"),
+                credential_mode=d.get("credential_mode"),
+            )
         elif self.role == "knowledge source":
             out.update(source_type=d.get("source_type"), site=d.get("site"), credential_mode=d.get("credential_mode"))
         elif self.role == "instructions":
@@ -119,8 +156,12 @@ class Agent:
         s = self.settings
         instr = self.by_role("instructions")
         return {
-            "id": self.id, "name": self.name, "schema_name": self.schemaname, "owner": self.owner(),
-            "created": self.row.get("createdon"), "modified": self.row.get("modifiedon"),
+            "id": self.id,
+            "name": self.name,
+            "schema_name": self.schemaname,
+            "owner": self.owner(),
+            "created": self.row.get("createdon"),
+            "modified": self.row.get("modifiedon"),
             "published": self.row.get("publishedon"),
             "authentication": label("bot.authenticationmode", self.row.get("authenticationmode")),
             "access": label("bot.accesscontrolpolicy", self.row.get("accesscontrolpolicy")),
@@ -145,7 +186,8 @@ class Agent:
             **{k: v for k, v in self.settings.items() if v not in (None, [], "")},
             "authentication_trigger": label("bot.authenticationtrigger", self.row.get("authenticationtrigger")),
             "authorized_group_ids": self.row.get("authorizedsecuritygroupids") or None,
-            "language_lcid": self.row.get("language"), "template": self.row.get("template"),
+            "language_lcid": self.row.get("language"),
+            "template": self.row.get("template"),
             "managed": self.row.get("ismanaged"),
         }
         instr = self.by_role("instructions")
@@ -159,7 +201,9 @@ class Agent:
         else:
             out["topics_by_origin"] = dict(Counter(str(t.decoded.get("origin")) for t in topics))
             out["custom_topic_names"] = [t.name for t in topics if t.decoded.get("origin") == "custom"][:40]
-        other = [c.brief() for c in self.components if c.role not in ("topic", "action", "knowledge source", "file", "instructions")]
+        other = [
+            c.brief() for c in self.components if c.role not in ("topic", "action", "knowledge source", "file", "instructions")
+        ]
         if other:
             out["other_components"] = other
         out["dependencies"] = _group_uses(self.uses)
@@ -180,8 +224,8 @@ class Inventory:
         self.component_agent: dict[str, str] = {}
         self.raw: dict[str, list[Row]] = {}
         self.warnings: list[str] = []
-        self.unattached: list[str] = []      # components that belong to no visible agent
-        self.unreadable: set[str] = set()    # tables this identity could not read
+        self.unattached: list[str] = []  # components that belong to no visible agent
+        self.unreadable: set[str] = set()  # tables this identity could not read
         self.unresolved: dict[str, list[tuple[str, str]]] = defaultdict(list)  # component -> links to rows we cannot read
         self.now: datetime = datetime.now(timezone.utc)
         self.source_info: dict[str, Any] = {}
@@ -221,9 +265,13 @@ class Inventory:
 
     def _build(self) -> None:
         for row in self.raw["bot"]:
-            agent = Agent(id=str(row.get("botid")), name=str(row.get("name") or ""),
-                          schemaname=str(row.get("schemaname") or ""), row=row,
-                          settings=decode.decode_bot_settings(row))
+            agent = Agent(
+                id=str(row.get("botid")),
+                name=str(row.get("name") or ""),
+                schemaname=str(row.get("schemaname") or ""),
+                row=row,
+                settings=decode.decode_bot_settings(row),
+            )
             self.agents[agent.id] = agent
         extra_parent: dict[str, list[str]] = defaultdict(list)
         for link in self.raw.get("bot_botcomponent", []):
@@ -233,11 +281,16 @@ class Inventory:
         for row in self.raw["botcomponent"]:
             code = row.get("componenttype")
             comp = Component(
-                id=str(row.get("botcomponentid")), name=str(row.get("name") or ""),
-                schemaname=str(row.get("schemaname") or ""), type_code=code if isinstance(code, int) else None,
+                id=str(row.get("botcomponentid")),
+                name=str(row.get("name") or ""),
+                schemaname=str(row.get("schemaname") or ""),
+                type_code=code if isinstance(code, int) else None,
                 type=label("botcomponent.componenttype", code) or f"type {code}",
-                description=row.get("description"), modified=row.get("modifiedon"), created=row.get("createdon"),
-                decoded=decode.decode_component(row), data_hash=digest(row.get("data")),
+                description=row.get("description"),
+                modified=row.get("modifiedon"),
+                created=row.get("createdon"),
+                decoded=decode.decode_component(row),
+                data_hash=digest(row.get("data")),
                 data_chars=len(row.get("data") or ""),
             )
             self.components[comp.id] = comp
@@ -263,9 +316,14 @@ class Inventory:
             if a != "botcomponent" or b == "botcomponent":
                 continue
             names = self._ref_names(b)
-            kind = {"workflow": "flow", "connectionreference": "connection_reference", "dvtablesearch": "dataverse_search",
-                    "environmentvariabledefinition": "environment_variable", "aipluginoperation": "ai_plugin_operation",
-                    "msdyn_aimodel": "ai_model"}[b]
+            kind = {
+                "workflow": "flow",
+                "connectionreference": "connection_reference",
+                "dvtablesearch": "dataverse_search",
+                "environmentvariabledefinition": "environment_variable",
+                "aipluginoperation": "ai_plugin_operation",
+                "msdyn_aimodel": "ai_model",
+            }[b]
             other_key = TABLES[b]["key"]
             checkable = b not in self.unreadable and bool(names)
             for link in self.raw.get(table, []):
@@ -349,15 +407,18 @@ class Inventory:
                     continue
                 if needle and needle not in u["value"].lower():
                     continue
-                entry = hits.setdefault(agent.id, {"agent": agent.name, "id": agent.id, "owner": agent.owner(),
-                                                   "published": agent.published, "matches": []})
+                entry = hits.setdefault(
+                    agent.id,
+                    {"agent": agent.name, "id": agent.id, "owner": agent.owner(), "published": agent.published, "matches": []},
+                )
                 match = {"kind": u["kind"], "value": u["value"], "via": u["via"]}
                 if match not in entry["matches"]:
                     entry["matches"].append(match)
             for key in {(m["kind"], m["value"]) for m in hits.get(agent.id, {}).get("matches", [])}:
                 values[key] += 1
         return {
-            "agents_matched": len(hits), "agents_total": len(self.agents),
+            "agents_matched": len(hits),
+            "agents_total": len(self.agents),
             "values": [{"kind": k, "value": v, "agents": n} for (k, v), n in values.most_common(60)],
             "agents": sorted(hits.values(), key=lambda h: h["agent"].lower()),
         }
@@ -376,9 +437,18 @@ class Inventory:
                 for where, hay in (("name", c.name), ("description", c.description or ""), ("definition", row.get("data") or "")):
                     pos = hay.lower().find(needle)
                     if pos >= 0:
-                        snippet = _WS.sub(" ", hay[max(0, pos - 60): pos + len(needle) + 90]).strip()
-                        out.append({"agent": agent.name, "agent_id": agent.id, "component": c.name, "component_id": c.id,
-                                    "is": c.role, "where": where, "snippet": snippet})
+                        snippet = _WS.sub(" ", hay[max(0, pos - 60) : pos + len(needle) + 90]).strip()
+                        out.append(
+                            {
+                                "agent": agent.name,
+                                "agent_id": agent.id,
+                                "component": c.name,
+                                "component_id": c.id,
+                                "is": c.role,
+                                "where": where,
+                                "snippet": snippet,
+                            }
+                        )
                         break
                 if len(out) >= limit:
                     return out
@@ -388,29 +458,53 @@ class Inventory:
         findings: list[dict[str, Any]] = []
 
         def flag(agent: Agent, rule: str, category: str, severity: str, detail: str) -> None:
-            findings.append({"rule": rule, "category": category, "severity": severity,
-                             "agent": agent.name, "agent_id": agent.id, "owner": agent.owner(), "detail": detail})
+            findings.append(
+                {
+                    "rule": rule,
+                    "category": category,
+                    "severity": severity,
+                    "agent": agent.name,
+                    "agent_id": agent.id,
+                    "owner": agent.owner(),
+                    "detail": detail,
+                }
+            )
 
         by_instructions: dict[str, list[Agent]] = defaultdict(list)
         for a in self.agents.values():
             s, row = a.settings, a.row
             reach = bool(a.by_role("action") or a.by_role("knowledge source") or a.by_role("file"))
             if row.get("authenticationmode") == 1:
-                flag(a, "no_authentication", "security", "high" if reach else "medium",
-                     "No sign in required" + (" while the agent has knowledge or actions." if reach else "."))
+                flag(
+                    a,
+                    "no_authentication",
+                    "security",
+                    "high" if reach else "medium",
+                    "No sign in required" + (" while the agent has knowledge or actions." if reach else "."),
+                )
             if row.get("accesscontrolpolicy") in (0, 3):
                 flag(a, "open_to_any_user", "security", "medium", "Any user may chat with this agent.")
             for c in a.by_role("action"):
                 if c.decoded.get("credential_mode") == "Maker":
-                    flag(a, "maker_credentials", "security", "high",
-                         f"Action '{c.name}' runs on the maker's own credentials for every user "
-                         f"({c.decoded.get('connector') or c.decoded.get('calls')}).")
+                    flag(
+                        a,
+                        "maker_credentials",
+                        "security",
+                        "high",
+                        f"Action '{c.name}' runs on the maker's own credentials for every user "
+                        f"({c.decoded.get('connector') or c.decoded.get('calls')}).",
+                    )
             http = sorted({u["value"] for u in a.uses if u["kind"] == "http_url"})
             if http:
                 flag(a, "raw_http_calls", "security", "medium", "Topics call HTTP endpoints directly: " + ", ".join(http[:3]))
             if s.get("model_knowledge") and (a.by_role("knowledge source") or a.by_role("file")):
-                flag(a, "model_knowledge_fallback", "quality", "low",
-                     "May answer from general model knowledge next to its own sources.")
+                flag(
+                    a,
+                    "model_knowledge_fallback",
+                    "quality",
+                    "low",
+                    "May answer from general model knowledge next to its own sources.",
+                )
             if s.get("web_search") or any(c.decoded.get("web_browsing") for c in a.by_role("instructions")):
                 flag(a, "web_browsing", "security", "low", "Web browsing is switched on.")
             if str(s.get("content_moderation") or "").lower() == "low":
@@ -420,8 +514,13 @@ class Inventory:
             modified, published = parse_time(row.get("modifiedon")), parse_time(row.get("publishedon"))
             newest = max([t for t in [modified] + [parse_time(c.modified) for c in a.components] if t], default=None)
             if published and newest and (newest - published).total_seconds() > 300:
-                flag(a, "unpublished_changes", "lifecycle", "low",
-                     f"Changed {newest.date()} after the last publish on {published.date()}.")
+                flag(
+                    a,
+                    "unpublished_changes",
+                    "lifecycle",
+                    "low",
+                    f"Changed {newest.date()} after the last publish on {published.date()}.",
+                )
             if newest and (self.now - newest).days > stale_days:
                 flag(a, "stale", "lifecycle", "low", f"No change since {newest.date()} ({(self.now - newest).days} days).")
             if row.get("statuscode") in (4, 5):
@@ -437,13 +536,23 @@ class Inventory:
                 flag(a, "thin_instructions", "quality", "low", f"Instructions are only {len(text)} characters.")
             for c in a.by_role("action"):
                 if not (c.decoded.get("model_description") or c.description):
-                    flag(a, "action_without_description", "quality", "low",
-                         f"Action '{c.name}' has no description for the orchestrator to choose it by.")
+                    flag(
+                        a,
+                        "action_without_description",
+                        "quality",
+                        "low",
+                        f"Action '{c.name}' has no description for the orchestrator to choose it by.",
+                    )
             for c in a.components:
                 for kind, oid in self.unresolved.get(c.id, []):
-                    flag(a, "unresolved_dependency", "lifecycle", "medium",
-                         f"'{c.name}' is linked to a {kind.replace('_', ' ')} this identity cannot read ({oid}). "
-                         "It may be deleted, or owned by someone else.")
+                    flag(
+                        a,
+                        "unresolved_dependency",
+                        "lifecycle",
+                        "medium",
+                        f"'{c.name}' is linked to a {kind.replace('_', ' ')} this identity cannot read ({oid}). "
+                        "It may be deleted, or owned by someone else.",
+                    )
             unknown = [c.name for c in a.components if c.role in ("unknown", "unparseable")]
             if unknown:
                 flag(a, "undecoded_components", "model", "info", "Not decoded by this server version: " + ", ".join(unknown[:5]))
@@ -466,12 +575,15 @@ class Inventory:
         diff = list(difflib.unified_diff(ia.splitlines(), ib.splitlines(), a.name, b.name, lineterm="", n=1))[:60]
 
         def keyed(agent: Agent) -> dict[str, Component]:
-            return {f"{c.role}:{c.schemaname[len(agent.schemaname) + 1:] if c.schemaname.startswith(agent.schemaname + '.') else c.name}": c
-                    for c in agent.components}
+            return {
+                f"{c.role}:{c.schemaname[len(agent.schemaname) + 1 :] if c.schemaname.startswith(agent.schemaname + '.') else c.name}": c
+                for c in agent.components
+            }
 
         ka, kb = keyed(a), keyed(b)
         return {
-            "a": {"name": a.name, "id": a.id}, "b": {"name": b.name, "id": b.id},
+            "a": {"name": a.name, "id": a.id},
+            "b": {"name": b.name, "id": b.id},
             "settings_that_differ": setting_diff,
             "instructions_similarity": round(ratio, 3),
             "instructions_diff": diff,
@@ -494,17 +606,24 @@ class Inventory:
             settings = {k: {"was": st.get(k), "now": sn[k]} for k in sn if k not in ("modified",) and sn[k] != st.get(k)}
             cn, ct = {c.id: c for c in now.components}, {c.id: c for c in then.components}
             entry = {
-                "agent": now.name, "id": i, "settings": settings,
+                "agent": now.name,
+                "id": i,
+                "settings": settings,
                 "components_added": [f"{c.role}: {c.name}" for k, c in cn.items() if k not in ct],
                 "components_removed": [f"{c.role}: {c.name}" for k, c in ct.items() if k not in cn],
-                "components_changed": [f"{c.role}: {c.name}" for k, c in cn.items() if k in ct and c.data_hash != ct[k].data_hash],
+                "components_changed": [
+                    f"{c.role}: {c.name}" for k, c in cn.items() if k in ct and c.data_hash != ct[k].data_hash
+                ],
             }
             if any(entry[k] for k in ("settings", "components_added", "components_removed", "components_changed")):
                 changed.append(entry)
         return {
-            "from": older.source_info.get("as_of"), "to": self.source_info.get("as_of") or "now",
-            "agents_added": [_cand(a) for a in added], "agents_removed": [_cand(a) for a in removed],
-            "agents_changed": changed, "agents_unchanged": len(self.agents) - len(added) - len(changed),
+            "from": older.source_info.get("as_of"),
+            "to": self.source_info.get("as_of") or "now",
+            "agents_added": [_cand(a) for a in added],
+            "agents_removed": [_cand(a) for a in removed],
+            "agents_changed": changed,
+            "agents_unchanged": len(self.agents) - len(added) - len(changed),
         }
 
 

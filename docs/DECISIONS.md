@@ -15,3 +15,5 @@
 | 27 Nov 2026 | One environment per server instance in version 0.1 | Keeps sign in simple. Several environments is the next step |
 | 30 Nov 2026 | The client follows no HTTP redirects | urllib forwards the Authorization header on a redirect; the token must only reach the configured host |
 | 30 Nov 2026 | Package, module and repo are named `microsoft-copilot-studio-metadata-mcp`, a personal project under `tdries` | Decision of Tim. One name everywhere, matching the repository |
+| 30 Nov 2026 | `DATAVERSE_URL` must match `scheme://host[:port]` exactly | The token goes to this host. One strict shape leaves no room for user info, blanks or parser differences |
+| 30 Nov 2026 | Same quality setup as the two Tableau servers: pinned actions, CodeQL, Scorecard, fuzzing, contract test, signed releases | One standard across the servers, and the checks found three decoder and address bugs on day one |

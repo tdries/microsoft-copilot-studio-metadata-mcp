@@ -29,7 +29,11 @@ def main() -> None:
     print("authentication", dict(Counter(a["authentication"] for a in agents)))
     print("access", dict(Counter(a["access"] for a in agents)))
     print("orchestration", dict(Counter(a["orchestration"] for a in agents)))
-    for label, key in (("with knowledge", "knowledge_source_count"), ("with actions", "action_count"), ("with custom topics", "custom_topic_count")):
+    for label, key in (
+        ("with knowledge", "knowledge_source_count"),
+        ("with actions", "action_count"),
+        ("with custom topics", "custom_topic_count"),
+    ):
         print(label, sum(1 for a in agents if a[key]))
     for kind in ("connector", "action_kind", "credential_mode", "knowledge_type", "flow", "dataverse_search", "model"):
         found = call("find_agents_using", kind=kind)
@@ -37,7 +41,10 @@ def main() -> None:
         print(f"uses {kind}: {found['agents_matched']} agents,", values)
     health = call("inventory_health")
     print("health", health["by_severity"], health["by_rule"])
-    print("component types", [(g["componenttype"], g["count"]) for g in call("aggregate", table="botcomponent", by="componenttype")["groups"]])
+    print(
+        "component types",
+        [(g["componenttype"], g["count"]) for g in call("aggregate", table="botcomponent", by="componenttype")["groups"]],
+    )
     if agents:
         full = call("get_agent", agent=agents[0]["id"], detail="full")
         print("get_agent ok:", "error" not in full, "sections:", sorted(k for k in full if isinstance(full[k], (list, dict)))[:8])

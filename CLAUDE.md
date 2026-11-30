@@ -33,7 +33,10 @@ the repo, a commit message, a test or an answer meant for publication.
   tenant names, environment addresses, organisation ids or client project names in the repo.
 * No secrets in the repo. Credentials come from the environment.
 * Tim's preference for prose written for him or for publication: no hyphens or dashes.
-* Before a commit: `uv run pytest && uv run ruff check . && uv run mypy`.
+* Before a commit: `uv run pytest && uv run ruff check . && uv run ruff format --check . && uv run mypy`.
+* The tool names and arguments are the public API, pinned in `tests/tool_contract.json`. Change it on purpose
+  only, and note it in the changelog.
+* The repository is public. Scan for tenant details and secrets before every push.
 
 ## Layout
 
@@ -45,3 +48,5 @@ the repo, a commit message, a test or an answer meant for publication.
 * `.../server.py`: the fifteen MCP tools
 * `scripts/list_requests.py`: prints every GET the server issues, without sending any
 * `scripts/check_snapshot.py`: runs every tool on a snapshot and prints counts only
+* `tests/test_properties.py` and `fuzz/`: property tests and the fuzzer for untrusted input
+* `.github/workflows/`: CI on three systems, CodeQL, fuzzing, OpenSSF Scorecard, signed release
