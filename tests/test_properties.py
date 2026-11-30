@@ -15,6 +15,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from microsoft_copilot_studio_metadata_mcp import decode, odata, server
+from microsoft_copilot_studio_metadata_mcp.client import SourceError
 from microsoft_copilot_studio_metadata_mcp.config import _DATAVERSE_SUFFIXES, Settings
 from microsoft_copilot_studio_metadata_mcp.model import YAML_KINDS
 
@@ -109,7 +110,14 @@ def test_odd_addresses_are_refused_as_configuration_errors(url: str) -> None:
         Settings.from_env({"DATAVERSE_URL": url})
 
 
-@given(st.text(max_size=140))
+@given(st.text(max_size=140) | st.text(max_size=40).map(lambda stem: stem + ".json"))
 def test_a_snapshot_name_is_never_a_path(name: str) -> None:
-    if server._SAFE_NAME.match(name):
-        assert Path(name).name == name and "/" not in name and "\\" not in name
+    folder = Path("snapshots")
+    server._settings = Settings(url="https://contoso.crm4.dynamics.com", snapshot_dir=folder)
+    try:
+        path = server._snapshot_path(name)
+    except SourceError:
+        return
+    finally:
+        server.reset()
+    assert path.parent == folder and path.name == name.strip() and path.name.endswith(".json")

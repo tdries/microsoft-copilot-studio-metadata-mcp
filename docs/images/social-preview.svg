@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" role="img" aria-label="microsoft-copilot-studio-metadata-mcp">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00375A"/><stop offset="1" stop-color="#001E30"/></linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#64FA8C"/><stop offset="1" stop-color="#21CEDE"/></linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <g transform="translate(1030,300)">
+    <g stroke="#21CEDE" stroke-width="2.5" opacity="0.45" fill="none"><path d="M0,-150 L40,-24"/><path d="M0,-150 L-140,-46"/><path d="M-140,-46 L40,-24"/><path d="M-140,-46 L-150,80"/><path d="M40,-24 L150,-40"/><path d="M40,-24 L-56,120"/><path d="M-56,120 L150,120"/><path d="M150,-40 L150,120"/><path d="M-150,80 L-56,120"/></g>
+    <circle cx="0" cy="-150" r="36.0" fill="#0A4A6E" stroke="#21CEDE" stroke-width="2"/>
+    <line x1="0" y1="-164.4" x2="0" y2="-171.6" stroke="#EAF6FB" stroke-width="2.9" stroke-linecap="round"/>
+    <circle cx="0" cy="-174.0" r="3.6" fill="#64FA8C"/>
+    <rect x="-18.0" y="-160.8" width="36.0" height="26.4" rx="6.0" fill="none" stroke="#EAF6FB" stroke-width="3.1"/>
+    <circle cx="-7.2" cy="-148.8" r="3.1" fill="#EAF6FB"/>
+    <circle cx="7.2" cy="-148.8" r="3.1" fill="#EAF6FB"/>
+    <line x1="-6.0" y1="-140.4" x2="6.0" y2="-140.4" stroke="#EAF6FB" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="-140" cy="-46" r="27.3" fill="#0A4A6E" stroke="#21CEDE" stroke-width="2"/>
+    <line x1="-140" y1="-56.9" x2="-140" y2="-62.4" stroke="#EAF6FB" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="-140" cy="-64.2" r="2.7" fill="#64FA8C"/>
+    <rect x="-153.7" y="-54.2" width="27.3" height="20.0" rx="4.5" fill="none" stroke="#EAF6FB" stroke-width="2.4"/>
+    <circle cx="-145.5" cy="-45.1" r="2.4" fill="#EAF6FB"/>
+    <circle cx="-134.5" cy="-45.1" r="2.4" fill="#EAF6FB"/>
+    <line x1="-144.6" y1="-38.7" x2="-135.4" y2="-38.7" stroke="#EAF6FB" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="150" cy="-40" r="31.0" fill="#0A4A6E" stroke="#21CEDE" stroke-width="2"/>
+    <line x1="150" y1="-52.4" x2="150" y2="-58.6" stroke="#EAF6FB" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="150" cy="-60.7" r="3.1" fill="#64FA8C"/>
+    <rect x="134.5" y="-49.3" width="31.0" height="22.7" rx="5.2" fill="none" stroke="#EAF6FB" stroke-width="2.7"/>
+    <circle cx="143.8" cy="-39.0" r="2.7" fill="#EAF6FB"/>
+    <circle cx="156.2" cy="-39.0" r="2.7" fill="#EAF6FB"/>
+    <line x1="144.8" y1="-31.7" x2="155.2" y2="-31.7" stroke="#EAF6FB" stroke-width="2.1" stroke-linecap="round"/>
+    <circle cx="-56" cy="120" r="28.5" fill="#0A4A6E" stroke="#21CEDE" stroke-width="2"/>
+    <line x1="-56" y1="108.6" x2="-56" y2="102.9" stroke="#EAF6FB" stroke-width="2.3" stroke-linecap="round"/>
+    <circle cx="-56" cy="101.0" r="2.8" fill="#64FA8C"/>
+    <rect x="-70.2" y="111.5" width="28.5" height="20.9" rx="4.8" fill="none" stroke="#EAF6FB" stroke-width="2.5"/>
+    <circle cx="-61.7" cy="121.0" r="2.5" fill="#EAF6FB"/>
+    <circle cx="-50.3" cy="121.0" r="2.5" fill="#EAF6FB"/>
+    <line x1="-60.8" y1="127.6" x2="-51.2" y2="127.6" stroke="#EAF6FB" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="150" cy="120" r="24.8" fill="#0A4A6E" stroke="#21CEDE" stroke-width="2"/>
+    <line x1="150" y1="110.1" x2="150" y2="105.1" stroke="#EAF6FB" stroke-width="2.0" stroke-linecap="round"/>
+    <circle cx="150" cy="103.5" r="2.5" fill="#64FA8C"/>
+    <rect x="137.6" y="112.6" width="24.8" height="18.2" rx="4.1" fill="none" stroke="#EAF6FB" stroke-width="2.1"/>
+    <circle cx="145.0" cy="120.8" r="2.1" fill="#EAF6FB"/>
+    <circle cx="155.0" cy="120.8" r="2.1" fill="#EAF6FB"/>
+    <line x1="145.9" y1="126.6" x2="154.1" y2="126.6" stroke="#EAF6FB" stroke-width="1.7" stroke-linecap="round"/>
+    <circle cx="40" cy="-24" r="48.4" fill="#0A4A6E" stroke="#21CEDE" stroke-width="2"/>
+    <line x1="40" y1="-43.4" x2="40" y2="-53.0" stroke="#EAF6FB" stroke-width="3.9" stroke-linecap="round"/>
+    <circle cx="40" cy="-56.3" r="4.8" fill="#64FA8C"/>
+    <rect x="15.8" y="-38.5" width="48.4" height="35.5" rx="8.1" fill="none" stroke="#EAF6FB" stroke-width="4.2"/>
+    <circle cx="30.3" cy="-22.4" r="4.2" fill="#EAF6FB"/>
+    <circle cx="49.7" cy="-22.4" r="4.2" fill="#EAF6FB"/>
+    <line x1="31.9" y1="-11.1" x2="48.1" y2="-11.1" stroke="#EAF6FB" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="-150" cy="80" r="22.3" fill="#0A4A6E" stroke="#21CEDE" stroke-width="2"/>
+    <line x1="-150" y1="71.1" x2="-150" y2="66.6" stroke="#EAF6FB" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="-150" cy="65.1" r="2.2" fill="#64FA8C"/>
+    <rect x="-161.2" y="73.3" width="22.3" height="16.4" rx="3.7" fill="none" stroke="#EAF6FB" stroke-width="1.9"/>
+    <circle cx="-154.5" cy="80.7" r="1.9" fill="#EAF6FB"/>
+    <circle cx="-145.5" cy="80.7" r="1.9" fill="#EAF6FB"/>
+    <line x1="-153.7" y1="85.9" x2="-146.3" y2="85.9" stroke="#EAF6FB" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+
+  <g transform="translate(76,52)">
+    <circle cx="24" cy="28" r="24.0" fill="#0A4A6E" stroke="#21CEDE" stroke-width="2"/>
+    <line x1="24" y1="18.4" x2="24" y2="13.6" stroke="#EAF6FB" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="24" cy="12.0" r="2.4" fill="#64FA8C"/>
+    <rect x="12.0" y="20.8" width="24.0" height="17.6" rx="4.0" fill="none" stroke="#EAF6FB" stroke-width="2.1"/>
+    <circle cx="19.2" cy="28.8" r="2.1" fill="#EAF6FB"/>
+    <circle cx="28.8" cy="28.8" r="2.1" fill="#EAF6FB"/>
+    <line x1="20.0" y1="34.4" x2="28.0" y2="34.4" stroke="#EAF6FB" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+  <text x="138" y="92" font-size="30" font-weight="600" fill="#ffffff">Copilot Studio agents</text>
+
+  <text x="76" y="188" font-size="18" font-weight="600" letter-spacing="5" fill="#64FA8C">MODEL CONTEXT PROTOCOL SERVER</text>
+  <text x="72" y="264" font-size="58" font-weight="600" letter-spacing="-1.5" fill="#ffffff">microsoft-copilot-studio</text>
+  <text x="72" y="330" font-size="58" font-weight="600" letter-spacing="-1.5" fill="#ffffff">metadata-mcp</text>
+  <rect x="76" y="354" width="150" height="6" rx="3" fill="url(#acc)"/>
+  <text x="76" y="414" font-size="26" font-weight="400" fill="#D3E2EC">Ask any question about your Microsoft Copilot Studio agents.</text>
+
+  <rect x="76" y="462" width="196" height="40" rx="20" fill="#ffffff" opacity="0.08"/><text x="98" y="488" font-size="17" font-weight="500" fill="#CFE9F0">Dataverse, read only</text>
+  <rect x="288" y="462" width="150" height="40" rx="20" fill="#ffffff" opacity="0.08"/><text x="310" y="488" font-size="17" font-weight="500" fill="#CFE9F0">Fifteen tools</text>
+  <rect x="454" y="462" width="252" height="40" rx="20" fill="#ffffff" opacity="0.08"/><text x="476" y="488" font-size="17" font-weight="500" fill="#CFE9F0">Nineteen governance rules</text>
+
+  <text x="76" y="596" font-size="17" fill="#7FA8BE" font-family="'JetBrains Mono',Menlo,ui-monospace,monospace">github.com/tdries/microsoft-copilot-studio-metadata-mcp</text>
+</svg>

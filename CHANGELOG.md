@@ -27,3 +27,5 @@ First version.
 * Release workflow: PyPI Trusted Publishing, Sigstore signatures and a CycloneDX SBOM.
 * `server.json` for the MCP registry.
 * Security policy, contributing guide, code of conduct, support guide, issue and pull request templates.
+* README in the layout of the Tableau GraphQL server: banner, badges, example questions per theme, architecture
+  diagram and three demo GIFs rendered from invented data.
