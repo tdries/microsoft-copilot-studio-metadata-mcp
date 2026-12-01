@@ -159,13 +159,8 @@
   </g>
 
   <g transform="translate(76,52)">
-    <circle cx="24" cy="28" r="24.0" fill="#0A4A6E" stroke="#21CEDE" stroke-width="2"/>
-    <line x1="24" y1="18.4" x2="24" y2="13.6" stroke="#EAF6FB" stroke-width="1.9" stroke-linecap="round"/>
-    <circle cx="24" cy="12.0" r="2.4" fill="#64FA8C"/>
-    <rect x="12.0" y="20.8" width="24.0" height="17.6" rx="4.0" fill="none" stroke="#EAF6FB" stroke-width="2.1"/>
-    <circle cx="19.2" cy="28.8" r="2.1" fill="#EAF6FB"/>
-    <circle cx="28.8" cy="28.8" r="2.1" fill="#EAF6FB"/>
-    <line x1="20.0" y1="34.4" x2="28.0" y2="34.4" stroke="#EAF6FB" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="24" cy="28" r="24.0" fill="#ffffff" stroke="#0B2A3F" stroke-width="3"/>
+    <use href="#icon-copilot-studio" x="10.1" y="14.1" width="27.8" height="27.8"/>
   </g>
   <text x="138" y="92" font-size="30" font-weight="600" fill="#ffffff">Copilot Studio agents</text>
 
