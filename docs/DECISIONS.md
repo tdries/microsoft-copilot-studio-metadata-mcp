@@ -17,3 +17,4 @@
 | 30 Nov 2026 | Package, module and repo are named `microsoft-copilot-studio-metadata-mcp`, a personal project under `tdries` | Decision of Tim. One name everywhere, matching the repository |
 | 30 Nov 2026 | `DATAVERSE_URL` must match `scheme://host[:port]` exactly | The token goes to this host. One strict shape leaves no room for user info, blanks or parser differences |
 | 30 Nov 2026 | Same quality setup as the two Tableau servers: pinned actions, CodeQL, Scorecard, fuzzing, contract test, signed releases | One standard across the servers, and the checks found three decoder and address bugs on day one |
+| 1 Dec 2026 | Official Copilot Studio and Dataverse icons appear in the diagrams only, unmodified and with the product names; the project's own mark stays generic | Microsoft's icon terms allow diagrams and documentation, and rule out using a product icon to represent your own product |

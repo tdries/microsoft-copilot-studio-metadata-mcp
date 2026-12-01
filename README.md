@@ -398,3 +398,6 @@ Contributions welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of C
 
 Not affiliated with or endorsed by Microsoft. Microsoft, Copilot Studio, Dataverse and Power Platform are
 trademarks of the Microsoft group of companies.
+The Copilot Studio and Dataverse icons in the diagrams are Microsoft's official
+[Power Platform icons](https://learn.microsoft.com/power-platform/guidance/icons), shown unmodified to name the
+products this server works with.
