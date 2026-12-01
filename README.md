@@ -14,11 +14,11 @@
   <a href="https://github.com/tdries/microsoft-copilot-studio-metadata-mcp/actions/workflows/fuzz.yml"><img src="https://github.com/tdries/microsoft-copilot-studio-metadata-mcp/actions/workflows/fuzz.yml/badge.svg" alt="Fuzz"></a>
   <a href="https://securityscorecards.dev/viewer/?uri=github.com/tdries/microsoft-copilot-studio-metadata-mcp"><img src="https://api.securityscorecards.dev/projects/github.com/tdries/microsoft-copilot-studio-metadata-mcp/badge" alt="OpenSSF Scorecard"></a>
   <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Ruff"></a>
-  <img src="https://img.shields.io/badge/python-3.10%20to%203.13-3776AB.svg" alt="Python 3.10 to 3.13">
-  <img src="https://img.shields.io/badge/MCP-compatible-8A2BE2.svg" alt="MCP compatible">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-00696E.svg" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/Dataverse-read%20only-006EFF.svg" alt="Dataverse read only">
-  <img src="https://img.shields.io/badge/deps-mcp%20%2B%20pyyaml-64FA8C.svg" alt="Minimal dependencies">
+  <img src="https://img.shields.io/badge/python-3.10%20to%203.13-111111.svg" alt="Python 3.10 to 3.13">
+  <img src="https://img.shields.io/badge/MCP-compatible-00BCD4.svg" alt="MCP compatible">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111111.svg" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/Dataverse-read%20only-FFBD59.svg" alt="Dataverse read only">
+  <img src="https://img.shields.io/badge/deps-mcp%20%2B%20pyyaml-00BCD4.svg" alt="Minimal dependencies">
   <img src="https://img.shields.io/badge/status-alpha-FF8C42.svg" alt="Alpha">
 </p>
 

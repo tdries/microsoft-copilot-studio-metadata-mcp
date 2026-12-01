@@ -15,8 +15,9 @@ from PIL import Image, ImageDraw, ImageFont
 S = 2  # draw at 2x, downscale for crisp text
 W = 880
 SERVER = "copilot-studio-metadata"
-NAVY, BLUE, CYAN, AMBER, GREEN, GREY = "#00375A", "#006EFF", "#21CEDE", "#FFBD59", "#1A9E5C", "#5C6B67"
-BG, LIGHT, LINE, CARD, RESULT = "#F8FAFC", "#E5F1FF", "#D6E4F5", "#FFFFFF", "#F1F5F9"
+# The ochre palette of the banner. The names are historical: NAVY is the ink colour, BLUE the accent.
+NAVY, BLUE, CYAN, AMBER, GREEN, GREY = "#111111", "#FF8C42", "#00BCD4", "#B45309", "#15803D", "#444444"
+BG, LIGHT, LINE, CARD, RESULT = "#FFBD59", "#F9F8F6", "#111111", "#F9F8F6", "#EFE9DD"
 LIGHTS = ("#FF5F57", "#FEBC2E", "#28C840")
 
 SANS = "/System/Library/Fonts/HelveticaNeue.ttc"
