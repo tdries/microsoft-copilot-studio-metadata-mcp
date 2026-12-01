@@ -32,14 +32,20 @@ Facts worth keeping:
   links whose component is visible.
 * 12 components had no parent agent: classic types 0, 2, 4, 6, 7, 8.
 
-## Still open
+## Python client sign in, 1 December 2026
 
-The Python client signing in by itself. Run:
+`tests/test_live.py` passed against the same default environment, with the client getting its own token
+through the Azure CLI:
 
 ```bash
 az login
 DATAVERSE_LIVE=1 DATAVERSE_URL=https://<org>.crm4.dynamics.com uv run pytest tests/test_live.py -s
 ```
 
-If the Azure CLI route is refused by tenant policy, use an app registration (see `.env.example`) or repeat
-the browser method above.
+21 agents and 334 components were read in 17 seconds. The model matched, no table was missing or unknown and
+no YAML kind stayed undecoded. `botcontentpack` answered 403 for the maker account, reported as a warning.
+
+## Still open
+
+Sign in with an app registration (client secret, see `.env.example`) has not been run against a real
+environment.
