@@ -83,10 +83,9 @@ agent definition change what the server does.
 
 ## Verifying a release
 
-There is no release yet. From the first one on, releases are built once in GitHub Actions from the tagged
-commit. Each GitHub release carries the wheel and the sdist, a CycloneDX SBOM (`*.cdx.json`) and a
-Sigstore signature (`*.sigstore.json`) for each file. To verify a download, replace both version
-numbers with the release you downloaded:
+Releases are built once in GitHub Actions from the tagged commit. Each GitHub release carries the wheel
+and the sdist, a CycloneDX SBOM (`*.cdx.json`) and a Sigstore signature (`*.sigstore.json`) for each
+file. To verify a download, replace both version numbers with the release you downloaded:
 
 ```bash
 uvx sigstore verify github --cert-identity https://github.com/tdries/microsoft-copilot-studio-metadata-mcp/.github/workflows/release.yml@refs/tags/v0.1.0 microsoft_copilot_studio_metadata_mcp-0.1.0-py3-none-any.whl

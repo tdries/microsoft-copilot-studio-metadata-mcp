@@ -1,9 +1,10 @@
 name: Release
 
-# Tag a version (vX.Y.Z) to build once, publish to PyPI via Trusted Publishing (OIDC, with
-# PEP 740 attestations), then cut a GitHub Release carrying the same files, their Sigstore
-# signatures (*.sigstore.json) and a CycloneDX SBOM.
-# Requires a PyPI project + a configured trusted publisher for this repo/workflow.
+# Tag a version (vX.Y.Z) to build once and cut a GitHub Release carrying the files, their Sigstore
+# signatures (*.sigstore.json) and a CycloneDX SBOM. A 0.x version is marked as a pre-release.
+# The PyPI upload (Trusted Publishing over OIDC, with PEP 740 attestations) runs first, but only when
+# the repository variable PUBLISH_TO_PYPI is "true". That needs a PyPI project and a trusted publisher
+# configured for this repo and workflow.
 on:
   push:
     tags: ["v*"]
@@ -35,6 +36,7 @@ jobs:
 
   publish:
     needs: build
+    if: vars.PUBLISH_TO_PYPI == 'true'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -46,7 +48,9 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3 (Twine 7 accepts Metadata-Version 2.5)
 
   github-release:
-    needs: publish
+    needs: [build, publish]
+    # After a successful or a skipped PyPI upload, never after a failed one.
+    if: ${{ !cancelled() && needs.build.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.publish.result) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write   # create the GitHub Release
@@ -64,4 +68,5 @@ jobs:
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* sbom/* --repo "$GITHUB_REPOSITORY" --generate-notes --verify-tag
+          PRERELEASE: ${{ startsWith(github.ref_name, 'v0.') && '--prerelease' || '' }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* sbom/* --repo "$GITHUB_REPOSITORY" --generate-notes --verify-tag $PRERELEASE

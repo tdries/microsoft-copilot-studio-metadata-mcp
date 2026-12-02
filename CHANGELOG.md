@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2 December 2026)
 
 First version.
 
@@ -24,7 +24,8 @@ First version.
 * Property tests (Hypothesis) and a fuzzer (atheris) for filters, agent YAML and the environment address.
 * CI on Linux, Windows and macOS for Python 3.10 to 3.13, CodeQL, OpenSSF Scorecard, Dependabot with a
   7 day cooldown, GitHub Actions pinned by commit SHA.
-* Release workflow: PyPI Trusted Publishing, Sigstore signatures and a CycloneDX SBOM.
+* Release workflow: every GitHub release carries Sigstore signatures and a CycloneDX SBOM. The PyPI upload
+  through Trusted Publishing stays off until the repository variable `PUBLISH_TO_PYPI` is set to `true`.
 * `server.json` for the MCP registry.
 * Security policy, contributing guide, code of conduct, support guide, issue and pull request templates.
 * README in the layout of the Tableau GraphQL server: banner, badges, example questions per theme, architecture
