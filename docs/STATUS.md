@@ -1,6 +1,7 @@
 # Status
 
-Last updated: 1 December 2026. Version 0.1.0, alpha. Repository: github.com/tdries/microsoft-copilot-studio-metadata-mcp. Not on PyPI.
+Last updated: 2 December 2026. Version 0.1.0, alpha, released on GitHub as `v0.1.0` with signed files and an SBOM.
+Repository: github.com/tdries/microsoft-copilot-studio-metadata-mcp. Not on PyPI.
 
 ## Works
 
@@ -27,6 +28,7 @@ Last updated: 1 December 2026. Version 0.1.0, alpha. Repository: github.com/tdri
 1. Several environments in one server, with discovery of the default environment.
 2. Sharing per agent from `principalobjectaccess`.
 3. PyPI release. Decide the package name first: a name starting with `microsoft` may be refused there.
+   Then set the repository variable `PUBLISH_TO_PYPI` to `true`; until then a tag only makes a GitHub release.
 4. Usage and cost from the Power Platform and Agent 365 APIs, where the licence allows.
 5. Foundry agents through the Foundry Agent Service API.
 
