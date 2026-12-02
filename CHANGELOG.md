@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+* README: support section with a Ko-fi link, and badges for PyPI, Glama, OpenSSF Best Practices and the MCP registry.
+* `.github/FUNDING.yml`, so the repository shows a Sponsor button.
+
 ## 0.1.1 (2 December 2026)
 
 * First release on PyPI: the server starts with `uvx microsoft-copilot-studio-metadata-mcp`, no clone needed.

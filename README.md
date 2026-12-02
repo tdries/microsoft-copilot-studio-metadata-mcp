@@ -1,5 +1,8 @@
 <!-- mcp-name: io.github.tdries/microsoft-copilot-studio-metadata-mcp -->
 
+<!-- coffee -->
+☕ **Think I deserve a coffee for all the hard work I put into this? [Buy me one, you silly!](https://ko-fi.com/thank_you_so_much_i_love_you) 🙂**
+
 <p align="center">
   <img src="docs/images/banner.png" alt="microsoft-copilot-studio-metadata-mcp" width="880">
 </p>
@@ -23,6 +26,8 @@
   <img src="https://img.shields.io/badge/Dataverse-read%20only-FFBD59.svg" alt="Dataverse read only">
   <img src="https://img.shields.io/badge/deps-mcp%20%2B%20pyyaml-00BCD4.svg" alt="Minimal dependencies">
   <img src="https://img.shields.io/badge/status-alpha-FF8C42.svg" alt="Alpha">
+  <a href="https://registry.modelcontextprotocol.io/v0/servers?search=microsoft-copilot-studio-metadata"><img src="https://img.shields.io/badge/MCP%20registry-listed-00BCD4.svg" alt="Listed in the MCP registry"></a>
+  <a href="https://ko-fi.com/thank_you_so_much_i_love_you"><img src="https://img.shields.io/badge/Ko--fi-buy%20me%20a%20coffee-FF8C42.svg?logo=kofi&logoColor=white" alt="Buy me a coffee on Ko-fi"></a>
 </p>
 
 <p align="center">
@@ -391,6 +396,17 @@ Contributions welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of C
 - [ ] Usage and cost from the Power Platform and Agent 365 APIs, where the licence allows
 - [ ] Foundry agents through the Foundry Agent Service API
 - [ ] A Power BI template on top of the snapshot files
+
+## Support this project
+
+This server is free and open source, built in my own time. If it saves you work, you can support it:
+
+- Buy me a coffee on [Ko-fi](https://ko-fi.com/thank_you_so_much_i_love_you), or use the **Sponsor** button at the top of the repository.
+- Star the repository, so others find it.
+- Tell me what you asked it and what was missing, in [Discussions](https://github.com/tdries/microsoft-copilot-studio-metadata-mcp/discussions).
+
+<!-- coffee -->
+☕ **Think I deserve a coffee for all the hard work I put into this? [Buy me one, you silly!](https://ko-fi.com/thank_you_so_much_i_love_you) 🙂**
 
 ## License
 
