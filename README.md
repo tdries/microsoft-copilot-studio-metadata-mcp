@@ -84,12 +84,9 @@ those rows and an answer:
 You need Python 3.10 or later, [`uv`](https://docs.astral.sh/uv/) (`curl -LsSf https://astral.sh/uv/install.sh | sh`)
 and, for the default way of signing in, the [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli).
 
-The package is not on PyPI yet, so you run it from a clone:
+There is nothing to install: `uvx` fetches the package from PyPI when your client starts the server. Sign in once:
 
 ```bash
-git clone https://github.com/tdries/microsoft-copilot-studio-metadata-mcp
-cd microsoft-copilot-studio-metadata-mcp
-uv sync
 az login
 ```
 
@@ -101,7 +98,7 @@ Find your environment's address in Power Apps under **Settings**, then **Session
 ```bash
 claude mcp add copilot-studio-metadata \
   -e DATAVERSE_URL=https://yourorg.crm4.dynamics.com \
-  -- uv run --directory /path/to/microsoft-copilot-studio-metadata-mcp microsoft-copilot-studio-metadata-mcp
+  -- uvx microsoft-copilot-studio-metadata-mcp
 ```
 
 Then start with: _"Call server_info, then describe_model, then tell me what stands out in inventory_health."_
@@ -115,8 +112,8 @@ Edit `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/
 {
   "mcpServers": {
     "copilot-studio-metadata": {
-      "command": "uv",
-      "args": ["run", "--directory", "/path/to/microsoft-copilot-studio-metadata-mcp", "microsoft-copilot-studio-metadata-mcp"],
+      "command": "uvx",
+      "args": ["microsoft-copilot-studio-metadata-mcp"],
       "env": { "DATAVERSE_URL": "https://yourorg.crm4.dynamics.com" }
     }
   }
@@ -318,7 +315,7 @@ See [SECURITY.md](SECURITY.md) for how to report a problem.
 
 ## Status and what is verified
 
-This is version 0.1.0, alpha.
+This is version 0.1.1, alpha.
 
 - Verified offline: all fifteen tools against a real export of 21 agents and 322 components, the unit tests
   on a synthetic environment, the live client against a local stand in for the Dataverse Web API, and a
@@ -385,7 +382,7 @@ Contributions welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of C
 
 ## Roadmap
 
-- [ ] Publish on PyPI, for a one line install with `uvx`
+- [x] Publish on PyPI, for a one line install with `uvx`
 - [ ] Several environments in one server, with the default environment found for you
 - [ ] Sharing per agent from `principalobjectaccess`
 - [ ] Usage and cost from the Power Platform and Agent 365 APIs, where the licence allows

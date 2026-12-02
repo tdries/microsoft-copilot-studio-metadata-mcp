@@ -1,7 +1,6 @@
 # Status
 
-Last updated: 2 December 2026. Version 0.1.0, alpha, released on GitHub as `v0.1.0` with signed files and an SBOM.
-Repository: github.com/tdries/microsoft-copilot-studio-metadata-mcp. Not on PyPI.
+Last updated: 2 December 2026. Version 0.1.1, alpha. Repository: github.com/tdries/microsoft-copilot-studio-metadata-mcp.
 
 ## Works
 

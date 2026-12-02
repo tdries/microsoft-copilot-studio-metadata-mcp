@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 (2 December 2026)
 
+* First release on PyPI: the server starts with `uvx microsoft-copilot-studio-metadata-mcp`, no clone needed.
 * CI runs macOS on Python 3.10 and 3.13 only, because macOS runners are scarce. Linux and Windows still
   cover 3.10 to 3.13.
 * GitHub Actions updated to their current releases.
