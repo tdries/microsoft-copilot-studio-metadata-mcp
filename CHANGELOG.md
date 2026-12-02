@@ -5,6 +5,7 @@
 * CI runs macOS on Python 3.10 and 3.13 only, because macOS runners are scarce. Linux and Windows still
   cover 3.10 to 3.13.
 * GitHub Actions updated to their current releases.
+* Release workflow: after a PyPI upload, the version is also published to the MCP registry.
 
 ## 0.1.0 (2 December 2026)
 
